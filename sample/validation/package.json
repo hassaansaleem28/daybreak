@@ -1,0 +1,1 @@
+{"name":"@daybreak/validation","private":true,"version":"1.0.0","type":"module","exports":"./index.ts","dependencies":{"zod":"3.25.76"}}

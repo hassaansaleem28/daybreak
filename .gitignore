@@ -16,3 +16,4 @@ coverage/
 .daybreak/
 .scannerwork/
 runs/
+*.tsbuildinfo
