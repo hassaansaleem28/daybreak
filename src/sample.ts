@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, renameSync, copyFileSync } from 'node:fs';
+import { realpathSync, statSync, readFileSync, writeFileSync, mkdirSync, renameSync, copyFileSync } from 'node:fs';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import type { Contract, Job, Tree } from './policy.ts';
 
 export function atomic(path: string, data: string) {
@@ -33,6 +33,22 @@ export function snapshot(side: 'base'|'candidate') {
   return { lock, tree, revision };
 }
 
+// Trust the active Node distribution, not PATH or npm_execpath supplied by the caller.
+function bundledNpm() {
+  const prefix = resolve(dirname(realpathSync(process.execPath)), '..');
+  for (const layout of ['lib/node_modules/npm', 'share/nodejs/npm']) {
+    const root = resolve(prefix, layout);
+    const cli = resolve(root, 'bin/npm-cli.js');
+    const manifest = resolve(root, 'package.json');
+    try {
+      if (realpathSync(cli) !== cli || realpathSync(manifest) !== manifest || !statSync(cli).isFile()) continue;
+      const pkg = JSON.parse(read(manifest));
+      if (pkg.name === 'npm' && pkg.bin?.npm === 'bin/npm-cli.js') return cli;
+    } catch { /* Try only the other known distribution layout. */ }
+  }
+  throw Error('No trusted npm CLI in Node installation');
+}
+
 export function verify(cwd: string, data: ReturnType<typeof snapshot>) {
   const { tree, lock, revision } = data;
   if (hash(json(lock) + sources.map(read).join('\n')) !== revision) throw Error('Sample changed before verification');
@@ -43,8 +59,8 @@ export function verify(cwd: string, data: ReturnType<typeof snapshot>) {
   }
   for (const file of sources) copyFileSync(file, `${cwd}/${file}`);
   atomic(`${cwd}/package-lock.json`, json(lock));
-  const env = { PATH: process.env.PATH, HOME: process.env.HOME, npm_config_cache: process.env.npm_config_cache };
-  execFileSync('npm', ['ci','--offline','--ignore-scripts','--no-fund','--no-audit'], { cwd, env });
+  const env = { PATH: dirname(process.execPath), HOME: process.env.HOME, npm_config_cache: process.env.npm_config_cache };
+  execFileSync(process.execPath, [bundledNpm(),'ci','--offline','--ignore-scripts','--no-fund','--no-audit'], { cwd, env, stdio: 'pipe' });
   const installed = JSON.parse(read(`${cwd}/node_modules/zod/package.json`));
   if (installed.version !== tree['node_modules/zod'].version) throw Error('Installed version mismatch');
   const build = spawnSync(process.execPath, [resolve('node_modules/typescript/bin/tsc'), '--strict', '--skipLibCheck',

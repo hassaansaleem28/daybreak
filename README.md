@@ -12,6 +12,26 @@ npm ci --ignore-scripts && npm run demo
 
 The install primes npm's cache. The demo runs offline, including both `npm ci --offline` sample installs. A successful CLI exit means the review ran, **not** that the candidate is ready. Open the printed `runs/<run-id>/report.md`, `report.json` and `events.jsonl`. Run `npm run typecheck`, `npm test` and `npm run build` for development.
 
+## Read-only GitHub review
+
+Install the GitHub CLI in `/usr/bin`, `/usr/local/bin`, `/opt/homebrew/bin` or `~/.local/bin` and authenticate with `gh auth login` for github.com. Use an account with access to `hassaansaleem28/daybreak` and only read permissions for metadata, pull requests, contents, checks, commit statuses and issues. Verify `gh auth status` locally. Never paste credentials into command arguments or reports. This version deliberately rejects other repositories.
+
+```sh
+npm run github -- list --repo hassaansaleem28/daybreak
+npm run github -- review --repo hassaansaleem28/daybreak --pr 2
+```
+
+Discovery lists up to 150 open PRs, filtering on GitHub's Dependabot account ID, login, Bot type and both repositories. Review expects a positive PR number. Only authenticated REST GETs are used. No checkout, PR install, script, AI provider, comment or merge. Titles appear only in sanitized discovery output. Review uses offline Omega notes with real GitHub evidence, never the demo's contract results.
+
+Read the generated `runs/gh-…/report.md`, `report.json` and `events.jsonl` locally. `INCOMPLETE` is a successful review, not an approval. The final recheck must match both SHAs. Repeating the command resumes the immutable impact checkpoint when possible and always refreshes checks, history and identity. Each invocation has a distinct evidence folder; the private logical key covers repository, PR, both revisions, implementation and policy. Use one worker per review. An inaccessible or malformed comparison is not cached.
+
+- **Impact:** merge base → head, npm lock v2/v3, root and workspace manifests from lock entries. Physical additions/removals are separate from consumer rebinding (e.g. removal of a nested version exposing a hoisted root version). Unsupported mappings are gaps. No claim of runtime behavior or attribution to one member of a group.
+- **Coverage:** three pages of 100 per check/status endpoint. Only the exact `build` check from the `github-actions` app counts. Higher run IDs supersede earlier attempts; ambiguous results are unknown. Legacy statuses and GitHub Sonar results are observations, not independent proof. Branch protection, paired contracts and independent Sonar verification remain unknown, so GitHub mode cannot yet recommend readiness.
+- **Memory:** inspect the first eight merged PRs among up to 40 recently updated closed PRs, comparing merge commits against first parents. A verified revert needs an explicit reference and inverse resolved transition for the same workspace/package. Read up to five referenced issues. No comments or standalone revert commits; issue closure alone never clears a warning. No match applies only to the inspected window.
+- **Limits:** 100 calls, 120 seconds total, 12 seconds/request, no application retries, 2 MiB/response and 24 MiB aggregate response budget. Files up to 750,000 bytes, 3,000 lock entries, 12 manifests per side, 24 levels and 5,000 dependency edges. Private artifacts are ignored by Git; inspect before sharing.
+
+For the offline fixture suite run `node --test tests/github.test.ts tests/checks.test.ts`. A new SonarQube Cloud scan after publication is required to evaluate the security gate. The local demo resolves npm only from the active Node installation (including nvm); unsupported layouts fail closed.
+
 ## What the demo measures
 
 `sample/` has three npm workspaces. Checkout allows an omitted quantity; the batch importer requires an explicit count. Both use the same schema. [Zod 4 applies defaults inside optional fields](https://zod.dev/v4/changelog?id=defaults-applied-within-optional-fields). With `quantity` absent, the shared parser can now supply `1` before the importer checks the parsed row.

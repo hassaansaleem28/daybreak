@@ -30,18 +30,18 @@ export function team(config: ReturnType<typeof configure>) {
     return schema.parse(JSON.parse(echo ? result.content.replace(/^Echo: /, '') : result.content));
   }
   return {
-    async impact(base: Tree, candidate: Tree): Promise<Handoff> {
-      const changes = compare(base, candidate);
+    async impact(base: Tree, candidate: Tree, gaps?: Set<string>): Promise<Handoff> {
+      const changes = compare(base, candidate, gaps);
       const scope = changes.flatMap(c => c.routes.map(r => r.join(' → '))).join('; ');
       const note = await ask('Impact Analyst', 'Summarize the affected paths as {"scope":string}.', changes,
-        { scope: scope || 'No mapped changes' }, impactSchema);
+        { scope: scope.slice(0,600) || 'No mapped changes' }, impactSchema);
       return { changes, ...note };
     },
     async review(handoff: Handoff, evidence: Evidence) {
       const policy = decide(evidence);
       const regression = policy.failures.find(f => f.classification === 'regression');
       const risk = regression ? `${regression.service} ${regression.accepted ? 'accepted' : 'rejected'} an order it previously ${regression.accepted ? 'rejected' : 'accepted'}: ${JSON.stringify(regression.input)}. A green build missed this change.`
-        : policy.reasons.join('; ') || 'No outstanding findings in supplied evidence.';
+        : policy.reasons.join('; ').slice(0,600) || 'No outstanding findings in supplied evidence.';
       const action = regression ? 'Ask the importer owner whether a missing quantity must still be rejected before changing validation.'
         : policy.human ? 'Ask a maintainer to resolve the flagged policy or history.' : 'Verify outstanding evidence with a maintainer.';
       const advice = await ask('Review Agent', 'Explain the risk and smallest next action as {"risk":string,"action":string}.',
