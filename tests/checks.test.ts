@@ -86,3 +86,17 @@ test('offline CI: cap pages, redact API denial and reject invalid revisions befo
   await assert.rejects(collectChecks(async () => calls++, '../main'));
   assert.equal(calls, 4);
 });
+
+test('repair never clears a failure with an unrelated, ambiguous or pending rerun',async()=>{
+  const failure = {...build,conclusion:'failure'};
+  const success = {...build,id:101};
+  assert.equal((await fixture([success,failure])).repairBlocked,false);
+  for (const row of [build,{...success,name:'test'},{...success,app:{slug:'other'}},
+    {...success,head_sha:other},{...success,status:'queued',conclusion:null}]) {
+    assert.equal((await fixture([failure,row])).repairBlocked,true);
+  }
+  const legacy = {id:102,context:'build',creator:{login:'github-actions'},state:'success'};
+  assert.equal((await fixture([failure],[legacy])).repairBlocked,true);
+  assert.equal((await fixture([],[{...legacy,id:101,state:'failure'},legacy])).repairBlocked,false);
+  assert.equal((await fixture([{...failure,name:'other-a'},{...success,name:'other-b'}])).repairBlocked,true);
+});

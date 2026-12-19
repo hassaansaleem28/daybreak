@@ -1,7 +1,9 @@
 import { AgentWorkflowRunner, defineWorkflow, toolStep, type AgentWorkflowCheckpoint } from '@future-agi/omega-core';
 import { createOmega, tool } from '@future-agi/omega-sdk';
 
-type Stages = Record<'impact'|'verification'|'review', () => Promise<unknown>>;
+type Stage = () => Promise<unknown>;
+type Stages = Record<'impact'|'verification'|'review', Stage> |
+  Record<'eligibility'|'proposal'|'validation'|'retest'|'handoff', Stage>;
 export async function runStages(key: string, stages: Stages, checkpoint: AgentWorkflowCheckpoint | undefined,
   save: (checkpoint: AgentWorkflowCheckpoint, omegaRunId: string) => void) {
   const steps = Object.entries(stages).map(([name, work]) => toolStep(name, tool({
@@ -10,7 +12,7 @@ export async function runStages(key: string, stages: Stages, checkpoint: AgentWo
       return { content: `${key}:${name}` };
     },
   }), { arguments: {} }));
-  const workflow = defineWorkflow({ name: 'Daybreak', steps });
+  const workflow = defineWorkflow({ name: 'proposal' in stages ? 'DaybreakRepairV1' : 'Daybreak', steps });
   const runner = new AgentWorkflowRunner({
     runtime: createOmega({ tools: workflow.tools }).runtime, journal: false, durability: 'sync',
     onCheckpoint: (point, ctx) => save(point,ctx.workflowRunId),

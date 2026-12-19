@@ -59,7 +59,12 @@ function parse(value: unknown, run: boolean, head: string) {
     trusted: run && source === 'github-actions' && name === 'build',
   };
   const id = typeof row.id === 'number' && Number.isSafeInteger(row.id) && row.id > 0 ? row.id : null;
-  return { record, id, started: time(row.created_at ?? row.started_at) };
+  // Keep raw identities internal: redaction collapses unrelated checks to "unmapped".
+  const label = run ? row.name : row.context;
+  const owner = run ? object(row.app ?? {}).slug : object(row.creator ?? {}).login;
+  const group = typeof label === 'string' && label && typeof owner === 'string' && owner
+    ? JSON.stringify([run, revision, owner, label]) : null;
+  return { record, id, group, started: time(row.created_at ?? row.started_at) };
 }
 
 // Never rank by completion time: a superseded attempt can finish after its rerun.
@@ -75,6 +80,24 @@ function latest(rows: ReturnType<typeof parse>[]): Job['status'] {
   }
   const status = rows[0].record.status;
   return rows.length === 1 && status !== 'stale' ? status : 'unknown';
+}
+
+// A failure is cleared only by an unambiguous successful rerun of the same job.
+// Missing CI still permits investigation. It never certifies merge readiness.
+function blocksRepair(rows: ReturnType<typeof parse>[], head: string) {
+  const groups = new Map<string, typeof rows>();
+  for (const row of rows) {
+    if (row.record.revision !== head) return true;
+    const group = row.group ?? '';
+    const attempts = groups.get(group) ?? [];
+    attempts.push(row);
+    groups.set(group, attempts);
+  }
+  for (const [group, attempts] of groups) {
+    const blocked = attempts.some(({record}) => record.status === 'failed' || record.status === 'stale');
+    if (blocked && (!group || latest(attempts) !== 'passed')) return true;
+  }
+  return false;
 }
 
 export async function collectChecks(get: (path: string) => Promise<unknown>, head: string) {
@@ -110,5 +133,5 @@ export async function collectChecks(get: (path: string) => Promise<unknown>, hea
   } else if (builds.length) {
     jobs.push({ name: 'build', revision: builds[0].record.revision, status: 'unknown' });
   }
-  return { jobs, records: rows.map(r => r.record), gaps, required: ['build', 'Sonar'] };
+  return { jobs, repairBlocked: gaps.length > 0 || blocksRepair(rows, head), records: rows.map(r => r.record), gaps, required: ['build', 'Sonar'] };
 }

@@ -19,6 +19,21 @@ export function validatedRows(raw: Output) {
     return { ...row, id:meta.id, fingerprint:meta.fingerprint };
   });
 }
+// Comparing two equally truncated receipts cannot establish complete coverage.
+export const sampleCases = [
+  { row:{sku:'DEMO-42',quantity:2}, orders:true, importer:true },
+  { row:{sku:'DEMO-42',quantity:0}, orders:false, importer:false },
+  { row:{sku:'DEMO-42'}, orders:true, importer:false },
+];
+export function completeRows(data: Output, cases = sampleCases) {
+  const rows = validatedRows(data);
+  if (rows.length !== cases.length * 2 || rows.some(r => {
+    const expected = cases[Number(r.id.slice(5))];
+    return r.fingerprint !== hash(JSON.stringify(expected)) || r.expected !== expected[r.service] ||
+      !isDeepStrictEqual(r.input,{ ...expected.row,sku:'[redacted]' });
+  })) throw Error('Incomplete or altered sample cases');
+  return rows;
+}
 export function pair(a: Output,b: Output) {
   const base = validatedRows(a), candidate = validatedRows(b);
   const signature = (rows: typeof base) => rows.map(({id,service,fingerprint,input,expected}) => ({id,service,fingerprint,input,expected}));
@@ -36,6 +51,7 @@ export async function replay(get: Get, dir: string, key: string, base: string, h
   try { inputs = await load(get,base,head,files); }
   catch { return { status:'unavailable', reason:'Cannot verify complete immutable trees, trusted local ancestor, harness or exact dependency-only delta' }; }
   const { content, sources } = inputs;
+  const validate = Object.hasOwn(sources,'sample/contracts.ts') ? completeRows : validatedRows;
   const reused: string[] = [];
   const context = { content, image, reused };
   const results: Output[] = [];
@@ -50,7 +66,7 @@ export async function replay(get: Get, dir: string, key: string, base: string, h
     if (existsSync(path)) {
       try {
         const saved = z.strictObject({ identity:z.literal(identity), side:z.literal(side), data:output }).parse(JSON.parse(read(path)));
-        validatedRows(saved.data);
+        validate(saved.data);
         results.push(saved.data);
         reused.push(side);
         continue;
@@ -60,7 +76,7 @@ export async function replay(get: Get, dir: string, key: string, base: string, h
     if (missing) return { ...context, status:'unavailable', reason:missing };
     const result = runner.execute(sources,pins[i],artifacts[i]);
     if (result.status !== 'completed') return { ...context,status:result.status,reason:`${side} isolated runner ${result.status}` };
-    try { validatedRows(result.data); }
+    try { validate(result.data); }
     catch { return { ...context,status:'failed',reason:'Invalid or incomplete runner assertions' }; }
     atomic(path,json({ identity,side,data:result.data }));
     results.push(result.data);

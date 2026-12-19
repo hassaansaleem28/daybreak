@@ -45,6 +45,48 @@ This compares the **merge base and head only**. It is neither a full candidate b
 3. Two disposable non-root containers receive only trusted local files and one verified tarball each via stdin. No credentials, host bind mounts, socket, network, lifecycle scripts or host fallback. Read-only root, 64 MiB tmpfs, 256 MiB RAM, one CPU, 32 PIDs, 10-second inner timeout and bounded output. The observer records shared validation quantities alongside the identical orders/importer contracts. Missing prerequisites and execution failures are not test passes.
 4. Compare both consumers by case ID and input/expectation fingerprint. A newly failing assertion blocks review. A pre-existing failure is not blamed on the upgrade. A changed policy belongs to the maintainer. Each completed side has a private atomic receipt bound to review identity, content, image, artifact integrity and harness. Repeat the same command to reuse completed work, refresh checks/history and recheck the PR. Default review does not import opt-in results.
 
+## Local repair proposal (Milestone 4)
+
+These previews use GitHub GETs, the trusted npm cache and the same pinned Docker engine as review. Neither starts a model, spends worker credits or changes a file in the sample:
+
+```sh
+npm run repair -- --repo hassaansaleem28/daybreak --pr 2
+npm run repair -- --repo hassaansaleem28/daybreak --pr 2 --preserve-explicit-batch-quantity
+```
+
+The importer owner decides whether every batch row still needs an explicit positive integer while checkout may default to one. The flag selects that contract for this proposal alone. Neither planner advice nor a green check gives consent. A different policy needs a human review. The separate `--run-tirion` switch is ineffective without the policy choice.
+
+Omega runs `eligibility → proposal → validation → retest → handoff` in DaybreakRepairV1, independently of review checkpoints. Every invocation reselects the open same-repository Dependabot PR, checks the complete supported tree delta, refreshes check observations and independently reads the branch. Daybreak refreshes CI at eligibility, before dispatch and at handoff. Failed or stale checks and incomplete queries stop repair. Only a clearly newer successful rerun from the same source, job, endpoint and revision clears an earlier failure. Absent CI is **not** proof of safety: even a successful scoped repair still needs a full build. A different stable branch tip is disclosed and must match the merge base on every trusted replay input, as must the PR base. Daybreak checks identities again before dispatch and after testing. It does not create a synthetic merge.
+
+The immutable sample contract is extended only in the isolated snapshot: a second SKU, one, negative and fractional quantities and an invalid SKU. All eight cases must match the independent fingerprints, inputs and expectations for both consumers on each side. Only the missing-quantity importer regression with the observed default is eligible. A strictly parsed response can replace one return expression with a conjunction of allowlisted raw quantity checks; arbitrary TypeScript, commands, imports, paths and test edits are not accepted. Only the constrained Docker runner receives the proposed source for execution. The guard is deliberately narrow; valid alternatives may be rejected.
+
+Read `runs/repair-<uuid>/report.md`, `report.json`, `omega.json` and, when available, `proposal.diff`. Results apply to the original merge-base → head comparison only. **The original regression remains BLOCKED.** A verified local diff is neither applied nor ready to merge. Review it privately, then obtain separate authorization for any subsequent action. Never publish the raw run folders.
+
+### Offline validation and recovery
+
+```sh
+node --test tests/repair.test.ts
+DAYBREAK_TEST_DOCKER=yes node --test --test-name-pattern='real isolated Docker' tests/repair.test.ts
+```
+
+The first uses synthetic GitHub data, a **fixture worker** and simulated runner, including a SIGKILL during retest. The second uses a fixture PR and worker but real pinned Docker and digest-checked cached Zod packages. Neither is live Tirion evidence. The private `.daybreak/repair-*` folder tracks attempts per repository/PR/head and worker mode. Keep this trusted single-machine storage intact; do not share it across untrusted writers or erase reservations to retry. Every restart runs fresh eligibility, then reconciles matching atomic receipts rather than resuming past mutable checks. Bindings cover refs, artifacts, harness, implementation, runtime, policy, worker identity and proposed content. A changed binding, incomplete reservation, timeout or uncertain provider result stops dispatch for human investigation. Concurrent processes cannot both reserve the same attempt. This does not guarantee exactly-once provider billing or coordinate separate checkouts.
+
+### Later live smoke only — requires separate data and spending approval
+
+Use a trusted Linux host and the reviewed native `~/.local/bin/tirion` 0.5.0.983+a793bae22837, not a shell shim. Check the binary digest and flags without inference:
+
+```sh
+node --input-type=module -e "import {preflight} from './src/repair-worker.ts'; console.log(await preflight())"
+```
+
+Stop unless true. An upgrade needs a new binary review and pin. The help check does not validate provider support. After authorizing transfer of private importer source, its relative path, the redacted missing-quantity behavior, policy and response instructions to OpenAI through Tirion, inject **only a dedicated, provider-budgeted** `DAYBREAK_REPAIR_KEY` via a secret manager, and set `DAYBREAK_REPAIR_MODEL` to an approved `gpt-…` model supporting structured responses. Do not use a personal CLI login or reuse the planner key. Then, only for the authorized run:
+
+```sh
+DAYBREAK_ALLOW_REPAIR=yes npm run repair -- --repo hassaansaleem28/daybreak --pr 2 --preserve-explicit-batch-quantity --run-tirion
+```
+
+Tirion gets a private temporary home/workspace, isolated environment auth, stdin prompt, no repository, GitHub tokens, user configuration, custom MCP or hooks. Manual access, `--deny-tool '*'`, `--no-subagents`, `--prompt-permission-mode fail-on-ask`, ephemeral session, one model request per turn, 1,000 output tokens, zero schema retries, 45-second CLI / 50-second parent timeout, 32 KiB output limit. Only validated code and numeric usage when available are retained, not raw responses. Billing is unknown; these controls are **not a dollar cap**. No automatic application retry. Only after a definite malformed/scope rejection and new budget approval may you append `--authorize-second-attempt` to the live command (two attempts maximum). An uncertain run is not eligible. Live authentication, provider transport and result compatibility still require an authorized smoke test.
+
 ## Optional Migration Planner
 
 The offline planner uses Omega Echo and deterministic advice. To request live notes independently, add `--live-notes` to a review, with or without `--verify-contracts`. Only after approving the provider, cost and sanitized data transfer, inject `DAYBREAK_API_KEY` via a secret manager, set `DAYBREAK_MODEL` to an available compatible chat model and export `DAYBREAK_ALLOW_LIVE=yes`. For [Groq's compatible endpoint](https://console.groq.com/docs/openai) use `DAYBREAK_BASE_URL=https://api.groq.com/openai/v1`. Do not put keys in arguments, files or recordings.

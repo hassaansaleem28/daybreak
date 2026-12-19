@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync } from 'node:fs';
 import { parseCommand } from '../src/github.ts';
 import { repo } from '../src/github-api.ts';
 import { exactFiles, validateTransition } from '../src/replay-inputs.ts';
-import { pair, replay, type Prepared } from '../src/replay.ts';
+import { completeRows, pair, replay, type Prepared } from '../src/replay.ts';
 import type { Execution, Output } from '../src/isolation.ts';
 import { decide, type Evidence } from '../src/policy.ts';
 import { hash, read } from '../src/sample.ts';
@@ -46,6 +46,10 @@ function observed(imported:boolean): Output {
     tests:[{ service:'orders',input:{sku:'[redacted]'},expected:true,accepted:true,pass:true },
       { service:'importer',input:{sku:'[redacted]'},expected:false,accepted:imported,pass:!imported }] };
 }
+test('matching partial receipts are not complete sample evidence', () => {
+  assert.throws(() => completeRows(observed(false)), /Incomplete/);
+  assert.throws(() => completeRows(observed(true)), /Incomplete/);
+});
 function evidence(before:boolean,after:boolean): Evidence {
   const rows = pair(observed(before),observed(after));
   return { repo,candidate:'head',baseTests:rows.base,candidateTests:rows.candidate,policyChange:false,history:[],

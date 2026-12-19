@@ -34,7 +34,7 @@ export function github(): Get {
       const { stdout } = await execute(gh, args, {
         shell: false,
         timeout: Math.min(time, 12_000), maxBuffer: Math.min(bytes, 2 * 1024 * 1024),
-        env: { ...process.env, GH_DEBUG: '', GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' },
+        env: { ...process.env, DAYBREAK_REPAIR_KEY: undefined, GH_DEBUG: '', GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' },
       });
       bytes -= Buffer.byteLength(stdout);
       return JSON.parse(stdout);

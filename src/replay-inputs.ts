@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { sha, type Get } from './github-api.ts';
@@ -80,7 +80,7 @@ export function artifactBytes(pin: Artifact) {
   if (`sha512-${createHash('sha512').update(bytes).digest('base64')}` !== pin.integrity) throw Error('Artifact mismatch');
   return bytes;
 }
-export async function prepare(get: Get, base: string, head: string, files: string[]) {
+export async function prepare(get: Get, base: string, head: string, files: string[], refs: string[] = []) {
   // Require a locally reviewed ancestor. Match its entire tracked tree including
   // historical root scripts, not the possibly newer CLI on today's branch.
   git(['merge-base','--is-ancestor',sha.parse(base),'HEAD']);
@@ -92,6 +92,12 @@ export async function prepare(get: Get, base: string, head: string, files: strin
     const item = before.get(path);
     return item && meta === `${item.mode} blob ${item.sha}`;
   })) throw Error('Base is not trusted');
+  for (const ref of new Set(refs)) {
+    if (ref === base) continue;
+    const current = await tree(get,ref);
+    if (trusted.some(p => !isDeepStrictEqual(before.get(p),current.get(p)))) throw Error('Branch input drift');
+  }
+  if (trusted.some(p => realpathSync(p) !== resolve(p))) throw Error('Symlinked input');
   const local = Object.fromEntries(trusted.map(p => [p,read(p)]));
   for (const path of trusted) {
     if (git(['hash-object','--stdin'],local[path]) !== before.get(path)?.sha) throw Error('Trusted input drift');
