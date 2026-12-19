@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { argumentsFor } from '../src/github.ts';
-import { list, parsePull, repo, requestFor, type Get } from '../src/github-api.ts';
+import { branchTip, list, parsePull, repo, requestFor, type Get } from '../src/github-api.ts';
 import { reviewPull } from '../src/github-review.ts';
 import { history } from '../src/history.ts';
 import { compare, decide, type Tree } from '../src/policy.ts';
@@ -161,6 +161,23 @@ test('offline history: require explicit reference and actual inverse transition;
   assert.ok(result.verified.every(v => !v.fixed && v.revert?.endsWith('/2') && v.issue?.endsWith('/9')));
   assert.equal(result.issues[0].state,'closed');
   assert.ok(result.tentative.some(url => url.endsWith('/3')));
+});
+
+test('independent branch movement invalidates identical PR responses; unsafe refs never reach GitHub', async () => {
+  const p = bot();
+  let calls = 0;
+  const get: Get = async path => {
+    if (path === 'pulls/2') return { ...p, base: { ...p.base, ref: 'main' } };
+    if (path === 'git/ref/heads/main') return { ref: 'refs/heads/main', object: { type: 'commit', sha: calls++ ? ancestor : base } };
+    throw Error('unavailable');
+  };
+  const { report } = await reviewPull(get,2,'fixture');
+  assert.equal(report.initialTip,base);
+  assert.equal(report.final?.tip,ancestor);
+  assert.match(report.reasons[0], /STALE/);
+  assert.equal(report.decision,'INCOMPLETE');
+  assert.equal(await branchTip(async () => assert.fail(), '../main'),null);
+  assert.equal(await branchTip(async () => ({}),'main'),null);
 });
 
 test('offline history: interrupted, denied, rate limited and completed searches differ', async () => {

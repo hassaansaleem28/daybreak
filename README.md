@@ -21,16 +21,39 @@ npm run github -- list --repo hassaansaleem28/daybreak
 npm run github -- review --repo hassaansaleem28/daybreak --pr 2
 ```
 
-Discovery lists up to 150 open PRs, filtering on GitHub's Dependabot account ID, login, Bot type and both repositories. Review expects a positive PR number. Only authenticated REST GETs are used. No checkout, PR install, script, AI provider, comment or merge. Titles appear only in sanitized discovery output. Review uses offline Omega notes with real GitHub evidence, never the demo's contract results.
+Discovery lists up to 150 open PRs, filtering on GitHub's Dependabot account ID, login, Bot type and both repositories. Review expects a positive PR number. Only authenticated REST GETs are used for GitHub. No PR checkout, install, script, comment or merge. Titles appear only in sanitized discovery output. Default review uses offline Omega notes with real GitHub evidence, never the demo's contract results. Daybreak reads `git/ref/heads/<base>` separately at start and finish. PR base, merge base, current tip and head are distinct. A moving ref invalidates results; an unknown tip prevents replay. A stable tip ahead of the PR base is reported separately, not silently substituted.
 
 Read the generated `runs/gh-…/report.md`, `report.json` and `events.jsonl` locally. `INCOMPLETE` is a successful review, not an approval. The final recheck must match both SHAs. Repeating the command resumes the immutable impact checkpoint when possible and always refreshes checks, history and identity. Each invocation has a distinct evidence folder; the private logical key covers repository, PR, both revisions, implementation and policy. Use one worker per review. An inaccessible or malformed comparison is not cached.
 
 - **Impact:** merge base → head, npm lock v2/v3, root and workspace manifests from lock entries. Physical additions/removals are separate from consumer rebinding (e.g. removal of a nested version exposing a hoisted root version). Unsupported mappings are gaps. No claim of runtime behavior or attribution to one member of a group.
-- **Coverage:** three pages of 100 per check/status endpoint. Only the exact `build` check from the `github-actions` app counts. Higher run IDs supersede earlier attempts; ambiguous results are unknown. Legacy statuses and GitHub Sonar results are observations, not independent proof. Branch protection, paired contracts and independent Sonar verification remain unknown, so GitHub mode cannot yet recommend readiness.
+- **Coverage:** three pages of 100 per check/status endpoint. Only the exact `build` check from the `github-actions` app counts. Higher run IDs supersede earlier attempts; ambiguous results are unknown. Legacy statuses and GitHub Sonar results are observations, not independent proof. Branch protection and independent Sonar verification remain unknown, so even passing paired contracts cannot establish readiness.
 - **Memory:** inspect the first eight merged PRs among up to 40 recently updated closed PRs, comparing merge commits against first parents. A verified revert needs an explicit reference and inverse resolved transition for the same workspace/package. Read up to five referenced issues. No comments or standalone revert commits; issue closure alone never clears a warning. No match applies only to the inspected window.
 - **Limits:** 100 calls, 120 seconds total, 12 seconds/request, no application retries, 2 MiB/response and 24 MiB aggregate response budget. Files up to 750,000 bytes, 3,000 lock entries, 12 manifests per side, 24 levels and 5,000 dependency edges. Private artifacts are ignored by Git; inspect before sharing.
 
 For the offline fixture suite run `node --test tests/github.test.ts tests/checks.test.ts`. A new SonarQube Cloud scan after publication is required to evaluate the security gate. The local demo resolves npm only from the active Node installation (including nvm); unsupported layouts fail closed.
+
+## Opt-in scoped dependency replay
+
+```sh
+npm run github -- review --repo hassaansaleem28/daybreak --pr 2 --verify-contracts
+```
+
+This compares the **merge base and head only**. It is neither a full candidate build nor a test of merging onto today's main. The supported shape is intentionally narrow: the sample validator changes its exact Zod pin, drops its nested leaf and resolves an already trusted root version. Other upgrades remain review-only.
+
+1. Require the merge base to be a locally trusted ancestor of HEAD. Compare the complete recursive Git trees, modes, merge-base local Git objects, lock, TypeScript config, sample sources, manifests and harness. Only the validator manifest and lock can change; validate the exact JSON delta against immutable blobs. Local harness drift, missing objects and unsupported changes fail closed.
+2. Both tarballs must already exist in npm's SHA-512 content cache (`npm ci --ignore-scripts` on the trusted checkout). Verify bytes against the reviewed local lock and GitHub binding. Never download artifacts from PR URLs. Run from the project root with `/usr/bin/git`, `/usr/bin/docker`, local Linux Docker at `/var/run/docker.sock`, CPU/memory/PID limits and the reviewed **local** `node:24-slim` image ID `sha256:9564952982df837e05d23c77e319715650fafc77b1abce39a504b920fda46a44` (repository digest `node@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c`). A tag alone is not sufficient. Daybreak never pulls images. Only trusted operators should have engine access.
+3. Two disposable non-root containers receive only trusted local files and one verified tarball each via stdin. No credentials, host bind mounts, socket, network, lifecycle scripts or host fallback. Read-only root, 64 MiB tmpfs, 256 MiB RAM, one CPU, 32 PIDs, 10-second inner timeout and bounded output. The observer records shared validation quantities alongside the identical orders/importer contracts. Missing prerequisites and execution failures are not test passes.
+4. Compare both consumers by case ID and input/expectation fingerprint. A newly failing assertion blocks review. A pre-existing failure is not blamed on the upgrade. A changed policy belongs to the maintainer. Each completed side has a private atomic receipt bound to review identity, content, image, artifact integrity and harness. Repeat the same command to reuse completed work, refresh checks/history and recheck the PR. Default review does not import opt-in results.
+
+## Optional Migration Planner
+
+The offline planner uses Omega Echo and deterministic advice. To request live notes independently, add `--live-notes` to a review, with or without `--verify-contracts`. Only after approving the provider, cost and sanitized data transfer, inject `DAYBREAK_API_KEY` via a secret manager, set `DAYBREAK_MODEL` to an available compatible chat model and export `DAYBREAK_ALLOW_LIVE=yes`. For [Groq's compatible endpoint](https://console.groq.com/docs/openai) use `DAYBREAK_BASE_URL=https://api.groq.com/openai/v1`. Do not put keys in arguments, files or recordings.
+
+```sh
+npm run github -- review --repo hassaansaleem28/daybreak --pr 2 --verify-contracts --live-notes
+```
+
+Only allowlisted dependency, consumer and quantity categories and acceptance booleans are sent, not repo names, code, PR text, IDs, logs, input values or credentials in prompts. One request, no redirects or retry requests, five seconds, 32 KiB response and 1,000 output tokens. Notes are untrusted, schema-checked against evidence references, advisory only and never executed. Plans are regenerated, not reused across modes. `skipped` or `failed` preserves the deterministic review. The compatible path is tested with a local mock, not a paid Groq call. Run `node --test tests/replay.test.ts tests/planner.test.ts` for the offline fixtures and mock.
 
 ## What the demo measures
 

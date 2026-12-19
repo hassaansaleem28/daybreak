@@ -1,7 +1,7 @@
 import type { Change } from './dependencies.ts';
 export { compare, type Tree, type Change } from './dependencies.ts';
 export type Job = { name: string; revision: string; status: 'passed'|'failed'|'pending'|'skipped'|'unknown' };
-export type Contract = { service: string; input: Record<string,unknown>; expected: boolean; accepted: boolean; pass: boolean };
+export type Contract = { id?: string; fingerprint?: string; service: string; input: Record<string,unknown>; expected: boolean; accepted: boolean; pass: boolean };
 export type Revert = {
   repo: string; workspace: string; pkg: string; from: string; to: string;
   pr: string; revert?: string; issue?: string; failure?: string; reproduce?: string; fixed: boolean; targetedCheck?: string;
@@ -15,7 +15,21 @@ const checks: Record<string,string[]> = {
   'sample/orders': ['orders'], 'sample/importer': ['importer'], 'sample/validation': ['orders','importer'],
 };
 
+function paired(e: Evidence) {
+  const rows = e.baseTests;
+  if (!rows.length || rows.length % 2 || rows.length !== e.candidateTests.length) return false;
+  return rows.every((a,i) => {
+    const b = e.candidateTests[i];
+    const first = rows[i - i%2];
+    return a.id === `case-${Math.floor(i/2)}` && a.id === b.id && a.service === (i%2 ? 'importer' : 'orders') &&
+      a.service === b.service && a.expected === b.expected && /^[a-f0-9]{64}$/.test(a.fingerprint ?? '') &&
+      a.fingerprint === b.fingerprint && first.fingerprint === a.fingerprint &&
+      JSON.stringify(a.input) === JSON.stringify(b.input) && JSON.stringify(first.input) === JSON.stringify(a.input) &&
+      a.pass === (a.accepted === a.expected) && b.pass === (b.accepted === b.expected);
+  });
+}
 export function decide(e: Evidence) {
+  const valid = !e.github || paired(e);
   const affected = e.changes.flatMap(c => c.routes.map(r => r[0]));
   const required = new Set(e.github?.required ?? ['build','Sonar', ...affected.flatMap(w => checks[w] ?? [])]);
   function status(name: string) {
@@ -27,7 +41,8 @@ export function decide(e: Evidence) {
   const coverage = Array.from(required, name => ({ name, status: status(name) }));
   const reasons = coverage.filter(j => j.status !== 'passed').map(j => `${j.name}: ${j.status}`);
   if (e.github) {
-    reasons.push(...e.github.gaps, 'Paired contracts unavailable', 'Independent Sonar verification unknown; GitHub reports only');
+    reasons.push(...e.github.gaps, 'Independent Sonar verification unknown; GitHub reports only');
+    if (!valid) reasons.push('Paired contracts unavailable');
     if (!required.size) reasons.push('Required checks unknown');
     if (e.github.stale) reasons.unshift('STALE: PR revisions moved or could not be revalidated');
   }
@@ -46,11 +61,11 @@ export function decide(e: Evidence) {
     const signature = (rows: Contract[]) => JSON.stringify(rows.map(t => [t.input, t.expected]));
     if (!before.length || signature(before) !== signature(after)) reasons.push(`${service}: incomplete paired contracts`);
   }
-  const failures = e.candidateTests.filter(t => !t.pass).map(t => {
-    const old = e.baseTests.find(b => b.service === t.service && JSON.stringify(b.input) === JSON.stringify(t.input) && b.expected === t.expected);
+  const failures = e.candidateTests.filter(t => valid && !t.pass).map(t => {
+    const old = e.baseTests.find(b => b.id === t.id && b.service === t.service && JSON.stringify(b.input) === JSON.stringify(t.input) && b.expected === t.expected);
     return { ...t, classification: !old ? 'unknown baseline' : old.pass ? 'regression' : 'pre-existing' };
   });
-  for (const f of failures) reasons.push(`${f.service}: ${f.classification}`);
+  for (const f of failures) reasons.unshift(`${f.service}: ${f.classification}`);
   const regression = failures.some(f => f.classification === 'regression');
   const human = regression || e.policyChange || !!unresolved.length || !!backwards.length;
   if (regression || e.policyChange) reasons.push('Behavior policy requires a human decision');

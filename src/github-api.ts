@@ -14,7 +14,7 @@ export function clean(value: string) {
     .replace(/[\p{C}]/gu, ' ').slice(0, 200);
 }
 export function requestFor(path: string) {
-  if (!/^(pulls|compare|contents|commits|issues)[/?][a-zA-Z0-9@._/?=&*-]+$/.test(path) || path.split('/').includes('..')) throw Error('Invalid endpoint');
+  if (!/^(pulls|compare|contents|commits|issues|git)[/?][a-zA-Z0-9@._/?=&*-]+$/.test(path) || path.split('/').includes('..')) throw Error('Invalid endpoint');
   return ['api','--hostname','github.com','--method','GET',`repos/${repo}/${path}`];
 }
 export function github(): Get {
@@ -45,14 +45,25 @@ export function github(): Get {
   };
 }
 
-const side = z.object({ sha, repo: z.object({ full_name: z.literal(repo) }) });
+const side = z.object({ sha, ref: z.string().optional(), repo: z.object({ full_name: z.literal(repo) }) });
 const identity = z.object({ login: z.literal('dependabot[bot]'), type: z.literal('Bot'), id: z.literal(49699333) });
 export const pull = z.object({ number, state: z.literal('open'), user: identity, base: side, head: side, title: z.string() });
 export function parsePull(data: unknown, expected?: number) {
   const p = pull.parse(data);
   if (expected !== undefined && expected !== p.number) throw Error('Wrong PR');
   return { number: p.number, url: `${web}/pull/${p.number}`, title: clean(p.title), author: p.user.login,
-    state: p.state, base: p.base.sha, head: p.head.sha, repo };
+    state: p.state, base: p.base.sha, baseRef: safeBranch(p.base.ref), head: p.head.sha, repo };
+}
+function safeBranch(value?: string) {
+  return value && validPath(value) && !value.includes('..') && !value.endsWith('.') &&
+    value.split('/').every(part => !part.startsWith('.') && !part.endsWith('.lock')) ? value : null;
+}
+export async function branchTip(get: Get, ref: string | null) {
+  if (!ref || !safeBranch(ref)) return null;
+  try {
+    const result = await get(`git/ref/heads/${ref}`);
+    return z.object({ ref: z.literal(`refs/heads/${ref}`), object: z.object({ type: z.literal('commit'), sha }) }).parse(result).object.sha;
+  } catch { return null; }
 }
 export type Pull = ReturnType<typeof parsePull>;
 export async function selected(get: Get, pr: number) {
