@@ -1,6 +1,6 @@
 import './privacy.ts';
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -8,24 +8,31 @@ import { repo, type Get } from './github-api.ts';
 import { collectChecks } from './checks.ts';
 import { image } from './isolation.ts';
 import { identity, runtime, target, verifier, type Identity } from './repair-evidence.ts';
+import { privateRead } from './private-read.ts';
 import { usage, validate, type Worker } from './repair-worker.ts';
 import { atomic, hash, json, read } from './sample.ts';
 import { runStages } from './workflow.ts';
 
-const policy = 'repair-v1-explicit-batch';
+export const implementationId = () => hash(json(readdirSync('src').filter(f=>f.endsWith('.ts')).sort().map(f=>[f,read(`src/${f}`)])) + read('package-lock.json') + process.version);
+export const policy = 'repair-v1-explicit-batch';
 const completion = z.object({key:z.string(),attempt:z.number(),elapsedMs:z.number().nonnegative(),usage:usage.optional(),
   status:z.enum(['rejected','accepted']),replacement:z.string().optional(),patch:z.string().optional()});
 type Receipt = z.infer<typeof completion>;
 export type Options = {pr:number; preserve:boolean; dispatch:boolean; second:boolean};
-function privateDir(path:string) {
-  mkdirSync(path,{recursive:true,mode:0o700});
-  if (realpathSync(path) !== resolve(path)) throw Error('Unsafe storage');
+export function privateDir(path:string) {
+  if (!existsSync(path)) {
+    try { mkdirSync(path,{mode:0o700}); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+  }
+  const info = lstatSync(path);
+  if (!info.isDirectory() || info.uid !== process.getuid?.() || realpathSync(path) !== resolve(path)) throw Error('Unsafe storage');
+  if (info.mode & 0o077) chmodSync(path,0o700);
 }
 function completed(prefix:string,key:string,attempt:number) {
   const paths = [`${prefix}.reserved`,`${prefix}.done`];
   if (paths.some(path => !lstatSync(path).isFile())) throw Error('Invalid receipt');
-  const reservation = JSON.parse(read(paths[0]));
-  const saved = completion.parse(JSON.parse(read(paths[1])));
+  const reservation = JSON.parse(privateRead(paths[0]));
+  const saved = completion.parse(JSON.parse(privateRead(paths[1])));
   if (reservation.key !== key || reservation.attempt !== attempt || saved.key !== key || saved.attempt !== attempt)
     throw Error('Mismatched attempt');
   return saved;
@@ -33,11 +40,17 @@ function completed(prefix:string,key:string,attempt:number) {
 function reserve(path:string,data:object) {
   writeFileSync(path,json(data),{flag:'wx',flush:true,mode:0o600});
 }
+export function repairDirectory(id:Identity,mode:Worker['mode'],bindingKey:string) {
+  const scope = [repo,id.number,id.head,mode];
+  // Scope free fixtures to all evidence. A changed tip must never reset live spending.
+  if (mode === 'fixture') scope.push(bindingKey);
+  return `.daybreak/repair-${hash(json(scope))}`;
+}
 export async function repair(get:Get, options:Options, worker:Worker, engine = runtime) {
   const out = `runs/repair-${randomUUID()}`;
   privateDir('runs');
   privateDir(out);
-  const implementation = hash(json(readdirSync('src').filter(f=>f.endsWith('.ts')).sort().map(f=>[f,read(`src/${f}`)])) + read('package-lock.json') + process.version);
+  const implementation = implementationId();
   let id:Identity | undefined, key = '', dir = '', original = '';
   let evidence:ReturnType<typeof verifier> | undefined, proposed:ReturnType<ReturnType<typeof verifier>['verify']> | undefined;
   let receipt:Receipt | undefined, diff:string | undefined, mergeBase:string | undefined;
@@ -61,7 +74,7 @@ export async function repair(get:Get, options:Options, worker:Worker, engine = r
         const binding = {id,policy,implementation,image,content:inputs.content,mode:worker.mode,worker:worker.provenance};
         key = hash(json(binding));
         privateDir('.daybreak');
-        dir = `.daybreak/repair-${hash(json([repo,id.number,id.head,worker.mode]))}`;
+        dir = repairDirectory(id,worker.mode,key);
         privateDir(dir);
         atomic(`${dir}/${key}.json`,json(binding));
         evidence = verifier(inputs,engine,dir,key);
@@ -134,6 +147,10 @@ export async function repair(get:Get, options:Options, worker:Worker, engine = r
         reconciled,attempt:receipt?.attempt,elapsedMs:receipt?.elapsedMs,usage:receipt?.usage,patch:receipt?.patch,stages,at:new Date().toISOString()};
       const label = (value:boolean|null) => value === null ? '—' : value ? 'accept' : 'reject';
       atomic(`${out}/report.json`,json(report));
+      if (diff && receipt && proposed && evidence?.known) {
+        // Keep the trust anchor outside the untrusted presentation directory.
+        atomic(`.daybreak/${out.slice(5)}.json`,json({version:1,key,report:hash(json(report)),completion:hash(json(receipt))}));
+      }
       atomic(`${out}/report.md`,[
         `# ${worker.mode} · PR #${options.pr} ${originalDecision} · proposal: ${status}`,'',reason,'',
         `Base ${id?.base ?? 'unknown'} · merge base ${mergeBase ?? 'unknown'} · head ${id?.head ?? 'unknown'} · tip ${id?.tip ?? 'unknown'}`,

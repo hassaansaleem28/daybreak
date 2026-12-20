@@ -11,7 +11,9 @@
     "demo": "node src/main.ts offline",
     "live": "node src/main.ts live",
     "github": "node src/github.ts",
-    "repair": "node src/repair-cli.ts"
+    "repair": "node src/repair-cli.ts",
+    "verify": "node src/verify-cli.ts",
+    "verify:demo": "node src/verify-cli.ts demo"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

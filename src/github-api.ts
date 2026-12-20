@@ -14,8 +14,13 @@ export function clean(value: string) {
     .replace(/[\p{C}]/gu, ' ').slice(0, 200);
 }
 export function requestFor(path: string) {
-  if (!/^(pulls|compare|contents|commits|issues|git)[/?][a-zA-Z0-9@._/?=&*-]+$/.test(path) || path.split('/').includes('..')) throw Error('Invalid endpoint');
+  if (!/^(pulls|compare|contents|commits|issues|git|rules|branches)[/?][a-zA-Z0-9@._/?=&*-]+$/.test(path) || path.split('/').includes('..')) throw Error('Invalid endpoint');
   return ['api','--hostname','github.com','--method','GET',`repos/${repo}/${path}`];
+}
+export function githubEnv(): NodeJS.ProcessEnv {
+  const { HOME, GH_CONFIG_DIR, XDG_CONFIG_HOME, GH_TOKEN, GITHUB_TOKEN, DBUS_SESSION_BUS_ADDRESS, XDG_RUNTIME_DIR } = process.env;
+  return { HOME, GH_CONFIG_DIR, XDG_CONFIG_HOME, GH_TOKEN, GITHUB_TOKEN, DBUS_SESSION_BUS_ADDRESS, XDG_RUNTIME_DIR,
+    PATH:'/usr/bin:/bin', GH_PROMPT_DISABLED:'1', GH_NO_UPDATE_NOTIFIER:'1' };
 }
 export function github(): Get {
   const gh = ['/usr/bin/gh','/usr/local/bin/gh','/opt/homebrew/bin/gh',`${homedir()}/.local/bin/gh`].find(path => {
@@ -34,7 +39,7 @@ export function github(): Get {
       const { stdout } = await execute(gh, args, {
         shell: false,
         timeout: Math.min(time, 12_000), maxBuffer: Math.min(bytes, 2 * 1024 * 1024),
-        env: { ...process.env, DAYBREAK_REPAIR_KEY: undefined, GH_DEBUG: '', GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' },
+        env: githubEnv(),
       });
       bytes -= Buffer.byteLength(stdout);
       return JSON.parse(stdout);

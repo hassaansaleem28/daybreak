@@ -1,17 +1,33 @@
+import { authenticate } from '../src/proposal.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdirSync, mkdtempSync, chmodSync, statSync, symlinkSync, existsSync } from 'node:fs';
 import { repo, type Get } from '../src/github-api.ts';
-import { repair } from '../src/repair.ts';
+import { githubEnv } from '../src/github-api.ts';
+import { privateDir, repair } from '../src/repair.ts';
 import { repairOptions } from '../src/repair-cli.ts';
 import { runtime, target } from '../src/repair-evidence.ts';
 import { decode, validate, type Worker } from '../src/repair-worker.ts';
 import { sampleCases } from '../src/replay.ts';
-import { hash, json, read } from '../src/sample.ts';
+import { candidate, ci } from '../src/candidate.ts';
+import { options as verifyOptions } from '../src/verify-cli.ts';
+import { verify } from '../src/verify.ts';
+import { atomic, hash, json, read } from '../src/sample.ts';
 import type { Output } from '../src/isolation.ts';
 
+test('repair protects existing storage and keeps unrelated credentials out of gh',()=>{
+  mkdirSync('runs',{recursive:true,mode:0o700});
+  const dir = mkdtempSync('runs/security-');
+  chmodSync(dir,0o775);
+  privateDir(dir);
+  assert.equal(statSync(dir).mode & 0o777,0o700);
+  symlinkSync('.',`${dir}/link`);
+  assert.throws(()=>privateDir(`${dir}/link`));
+  for (const name of ['DAYBREAK_API_KEY','DAYBREAK_REPAIR_KEY','DAYBREAK_SONAR_TOKEN','NODE_OPTIONS'])
+    assert.equal(Object.hasOwn(githubEnv(),name),false);
+});
 const original = read(target);
 const replacement = original.replace('parsed.data.quantity !== undefined',"typeof row === 'object' && row !== null && 'quantity' in row && row.quantity !== undefined");
 const answer = json({path:target,replacement});
@@ -56,8 +72,112 @@ function fixture(base = sha(), head = sha(), tip = sha()) {
     return {status:'completed',data};
   }};
   const run = (flags = {}) => repair(get,{...options,...flags},worker,engine);
-  return {worker,calls,run,engine,pull,ci};
+  return {get,worker,calls,run,engine,pull,ci};
 }
+
+function verification(base=sha(),head=sha(),revision=sha()) {
+  const f = fixture(base,head,base);
+  const state = {tip:base,branch:revision,gate:'passed' as 'passed'|'failed'|'unknown',reads:0,interrupt:false};
+  const blob = createHash('sha1').update(`blob ${Buffer.byteLength(replacement)}\0${replacement}`).digest('hex');
+  const get:Get = async path=>{
+    if (path.startsWith('compare/')) return {merge_base_commit:{sha:base}};
+    if (path === 'git/ref/heads/main') return {ref:'refs/heads/main',object:{type:'commit',sha:state.tip}};
+    if (path === 'git/ref/heads/daybreak/repair-17') return {ref:'refs/heads/daybreak/repair-17',object:{type:'commit',sha:state.branch}};
+    for (const id of [head,revision]) {
+      if (path === `git/commits/${id}`) return {sha:id,tree:{sha:id},parents:[{sha:head}]};
+      if (path === `git/trees/${id}?recursive=1`) return {sha:id,truncated:false,tree:[{path:target,type:'blob',mode:'100644',sha:id === head ? base : blob}]};
+    }
+    if (path.startsWith(`commits/${revision}/check-runs`)) {
+      state.reads++;
+      return {total_count:1,check_runs:[{id:4,head_sha:revision,app:{slug:'github-actions',id:15368},name:'build',status:'completed',conclusion:'success'}]};
+    }
+    if (path === 'branches/main/protection') return {required_status_checks:{contexts:['build'],checks:[{context:'build',app_id:15368}]}};
+    if (path === 'rules/branches/main') return [{type:'required_status_checks',parameters:{required_status_checks:[{context:'build',integration_id:15368}]}}];
+    return f.get(path);
+  };
+  const services = {candidate,ci,engine:f.engine,sonar:async (ref:string)=>{
+    if (state.interrupt) process.kill(process.pid,'SIGKILL');
+    return {status:ref === base ? 'passed' as const : state.gate,reason:'fixture',metrics:[]};
+  }};
+  const check = (run:string,remote=true)=>verify(get,{pr:17,run,revision:remote ? revision : undefined},services);
+  return {...f,state,services,check};
+}
+
+test('verification: independent fixture replay, main never substitutes for the exact candidate', async()=>{
+  const f = verification();
+  const run = (await f.run()).out.slice(5);
+  const local = await f.check(run,false);
+  assert.equal(local.report.proposal,'LOCAL ONLY');
+  assert.equal(local.report.local.sha,null);
+  assert.equal(local.report.original,'BLOCKED');
+  assert.doesNotMatch(read(`${local.out}/report.md`),new RegExp(secret));
+  assert.deepEqual(f.calls,{worker:1,isolated:6});
+  const ready = await f.check(run);
+  assert.equal(ready.report.proposal,'ELIGIBLE FOR HUMAN REVIEW');
+  assert.equal(f.state.reads,2);
+  assert.match(read(`${ready.out}/report.md`),/fixture.*BLOCKED/);
+  f.state.gate = 'failed';
+  assert.equal((await f.check(run)).report.proposal,'BLOCKED');
+  f.state.gate = 'unknown';
+  assert.equal((await f.check(run)).report.proposal,'INCOMPLETE');
+  f.state.gate = 'passed';
+  const sonar = f.services.sonar;
+  f.services.sonar = async ref=>{
+    if (f.state.reads >= 7) f.state.tip = sha();
+    return sonar(ref);
+  };
+  const moved = await f.check(run);
+  assert.equal(moved.report.proposal,'INCOMPLETE');
+  assert.equal(moved.report.link,false);
+  assert.deepEqual(f.calls,{worker:1,isolated:6});
+});
+
+test('verification: reject traversal, stale identities, forged reports and linked or oversized patches',async()=>{
+  const f = verification();
+  const {out} = await f.run();
+  const run = out.slice(5);
+  const args = ['--repo',repo,'--pr','17','--run'];
+  for (const bad of ['../'+run,'/tmp/'+run,run+'/..',run+'\n']) assert.throws(()=>verifyOptions([...args,bad]));
+  assert.throws(()=>verifyOptions([...args,run,'--candidate','4276d1a']));
+  f.state.tip = sha();
+  await assert.rejects(f.check(run));
+  f.state.tip = f.pull.base.sha;
+  const file = `${out}/proposal.diff`;
+  const originalPatch = read(file);
+  for (const bad of [originalPatch+secret,'x'.repeat(8193)]) {
+    atomic(file,bad);
+    await assert.rejects(f.check(run));
+  }
+  const {renameSync} = await import('node:fs');
+  atomic(file,originalPatch);
+  renameSync(file,`${file}.other`);
+  symlinkSync('proposal.diff.other',file);
+  await assert.rejects(f.check(run));
+  atomic(file,originalPatch);
+  atomic(`${out}/report.json`,json({...JSON.parse(read(`${out}/report.json`)),mode:'tirion'}));
+  await assert.rejects(f.check(run));
+  assert.equal(f.calls.isolated,3);
+});
+
+test('verification SIGKILL after contracts reconciles immutable evidence and refreshes mutable checks',async()=>{
+  const child = process.env.DAYBREAK_VERIFY_IDS;
+  if (child) {
+    const [base,head,revision,run] = child.split(',');
+    const f = verification(base,head,revision);
+    f.state.interrupt = true;
+    await f.check(run);
+    assert.fail('Expected interruption');
+  }
+  const ids = [sha(),sha(),sha()];
+  const f = verification(...ids);
+  const run = (await f.run()).out.slice(5);
+  const result = spawnSync(process.execPath,['--test-name-pattern=verification SIGKILL',import.meta.filename],{
+    env:{PATH:process.env.PATH,DAYBREAK_VERIFY_IDS:[...ids,run].join(',')},timeout:20000,encoding:'utf8'});
+  assert.equal(result.signal,'SIGKILL',result.stderr);
+  assert.equal((await f.check(run)).report.proposal,'ELIGIBLE FOR HUMAN REVIEW');
+  assert.deepEqual(f.calls,{worker:1,isolated:3});
+  assert.equal(f.state.reads,2);
+});
 
 test('CLI keeps policy, dispatch and extra attempt separate',()=>{
   const args = ['--repo',repo,'--pr','17'];
@@ -206,4 +326,22 @@ test('same-head CI failure or outage at handoff withholds patch and verification
     assert.ok(!existsSync(result.out+'/proposal.diff'));
     assert.ok(JSON.parse(read(result.out+'/report.json')).rows.every((r:{proposal:unknown})=>r.proposal === null));
   }
+});
+
+test('main movement refreshes only fixture reservations and preserves replay protection',async()=>{
+  const base = sha(), head = sha();
+  const before = fixture(base,head), after = fixture(base,head);
+  const first = await before.run();
+  assert.equal(first.status,'verified within scope');
+  await assert.rejects(authenticate(after.get,17,first.out.slice(5),after.engine),/Stale repair/);
+  const next = await after.run();
+  assert.equal(next.status,'verified within scope');
+  assert.equal((await after.run()).reconciled,true);
+  assert.equal(after.calls.worker,1);
+
+  // Same injected offline worker, using the live reservation policy only.
+  before.worker.mode = after.worker.mode = 'tirion';
+  assert.equal((await before.run()).status,'verified within scope');
+  assert.equal((await after.run()).status,'unavailable');
+  assert.equal(after.calls.worker,1);
 });

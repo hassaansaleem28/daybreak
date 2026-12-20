@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import type { Get } from './github-api.ts';
 import type { Job } from './policy.ts';
 
 export type CheckRecord = {
@@ -64,7 +66,7 @@ function parse(value: unknown, run: boolean, head: string) {
   const owner = run ? object(row.app ?? {}).slug : object(row.creator ?? {}).login;
   const group = typeof label === 'string' && label && typeof owner === 'string' && owner
     ? JSON.stringify([run, revision, owner, label]) : null;
-  return { record, id, group, started: time(row.created_at ?? row.started_at) };
+  return { record, id, group, appId: run ? object(row.app ?? {}).id : null, started: time(row.created_at ?? row.started_at) };
 }
 
 // Never rank by completion time: a superseded attempt can finish after its rerun.
@@ -100,7 +102,7 @@ function blocksRepair(rows: ReturnType<typeof parse>[], head: string) {
   return false;
 }
 
-export async function collectChecks(get: (path: string) => Promise<unknown>, head: string) {
+async function observations(get: Get, head: string, strict = false) {
   if (!/^[a-f0-9]{40}$/.test(head)) throw new Error('Invalid head SHA');
   const rows: ReturnType<typeof parse>[] = [];
   const gaps: string[] = [];
@@ -108,6 +110,7 @@ export async function collectChecks(get: (path: string) => Promise<unknown>, hea
     const run = endpoint === 'check-runs';
     try {
       let count = 0;
+      let expected: unknown;
       for (let page = 1; page <= maxPages; page++) {
         const data = await get(`commits/${head}/${endpoint}?${run ? 'filter=all&' : ''}per_page=${pageSize}&page=${page}`);
         const payload = run ? object(data) : undefined;
@@ -116,6 +119,8 @@ export async function collectChecks(get: (path: string) => Promise<unknown>, hea
         for (const item of items) rows.push(parse(item, run, head));
         count += items.length;
         const total = payload?.total_count;
+        if (strict && run && (total === undefined || (page > 1 && total !== expected))) throw Error('Uncertain coverage');
+        expected = total;
         if (total !== undefined && (typeof total !== 'number' || !Number.isSafeInteger(total) || total < count)) throw new Error('Invalid count');
         if (count === total || (total === undefined && items.length < pageSize)) break;
         if (!items.length || page === maxPages) gaps.push(`${endpoint}: incomplete pagination`);
@@ -125,6 +130,48 @@ export async function collectChecks(get: (path: string) => Promise<unknown>, hea
       gaps.push(`${endpoint}: unavailable or malformed; coverage incomplete`);
     }
   }
+  return { rows, gaps };
+}
+
+const actions = 15368;
+const rules = z.array(z.object({ type: z.string().min(1), parameters: z.unknown().optional() })).max(29);
+const required = z.object({ required_status_checks: z.array(z.object({
+  context: z.literal('build'), integration_id: z.literal(actions),
+})).length(1) });
+
+async function buildRequired(get: Get) {
+  try {
+    // A full default page could hide additional requirements. Only support a
+    // single app-bound build; other required workflows cannot be inferred.
+    const rows = rules.parse(await get('rules/branches/main'));
+    const checks = rows.filter(row => row.type === 'required_status_checks');
+    if (rows.some(row => row.type === 'workflows') || checks.length > 1 ||
+        (checks.length && !required.safeParse(checks[0].parameters).success)) return false;
+    // Rulesets do not replace classic branch protection. A 403/404 cannot prove absence.
+    const classic = z.object({required_status_checks:z.object({contexts:z.tuple([z.literal('build')]),
+      checks:z.tuple([z.object({context:z.literal('build'),app_id:z.literal(actions)})])})});
+    return classic.safeParse(await get('branches/main/protection')).success;
+  } catch { return false; }
+}
+
+type Coverage = { status: 'passed' | 'failed' | 'unknown'; reason: string; revision: string };
+export async function ci(get: Get, revision: string): Promise<Coverage> {
+  const { rows, gaps } = await observations(get, revision, true);
+  const builds = rows.filter(row => row.record.trusted && row.appId === actions && row.record.revision === revision);
+  const status = builds.length ? latest(builds) : 'unknown';
+  if (status === 'failed') return { revision, status, reason: 'GitHub Actions build failed' };
+  if (gaps.length || rows.some(row => row.record.revision !== revision)) {
+    return { revision, status: 'unknown', reason: 'Incomplete or mismatched CI evidence' };
+  }
+  if (rows.some(row=>row.record.trusted && row.appId !== actions) || status !== 'passed' || builds.some(row => row.id === null) || new Set(builds.map(row => row.id)).size !== builds.length) {
+    return { revision, status: 'unknown', reason: 'No unambiguous successful GitHub Actions build' };
+  }
+  if (!await buildRequired(get)) return { revision, status: 'unknown', reason: 'Required check coverage unknown' };
+  return { revision, status, reason: 'Required GitHub Actions build passed (app 15368)' };
+}
+
+export async function collectChecks(get: Get, head: string) {
+  const { rows, gaps } = await observations(get, head);
   const jobs: Job[] = [{ name: 'Sonar', revision: head, status: 'unknown' }];
   const builds = rows.filter(r => r.record.trusted);
   const current = builds.filter(r => r.record.revision === head);

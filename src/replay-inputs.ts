@@ -22,19 +22,24 @@ function git(args: string[], input?: string) {
   return execFileSync('/usr/bin/git',args,{ input, encoding:'utf8', stdio:'pipe', timeout:3000,
     env: { GIT_NO_REPLACE_OBJECTS:'1', GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:'/dev/null' } }).trim();
 }
-async function tree(get: Get, ref: string) {
-  const commit = z.object({ sha, tree: z.object({ sha }) }).parse(await get(`git/commits/${sha.parse(ref)}`));
+export async function fullTree(get: Get, ref: string, parent?: string) {
+  const commit = z.object({ sha, tree: z.object({ sha }), parents: z.unknown().optional() }).parse(await get(`git/commits/${sha.parse(ref)}`));
+  if (parent) z.tuple([z.object({ sha: z.literal(parent) })]).parse(commit.parents);
   if (commit.sha !== ref) throw Error('Commit mismatch');
   const result = z.object({ sha, truncated: z.literal(false), tree: z.array(entry).max(2000) })
     .parse(await get(`git/trees/${commit.tree.sha}?recursive=1`));
   if (result.sha !== commit.tree.sha) throw Error('Tree mismatch');
   const files: Entries = new Map();
   for (const item of result.tree) {
-    if (item.type === 'tree') continue;
-    if (files.has(item.path) || !['100644','100755'].includes(item.mode)) throw Error('Unsupported tree');
+    const validMode = item.type === 'tree' ? item.mode === '040000' : ['100644','100755'].includes(item.mode);
+    if (files.has(item.path) || !validMode) throw Error('Unsupported tree');
     files.set(item.path,item);
   }
   return files;
+}
+async function tree(get: Get, ref: string) {
+  const entries = await fullTree(get, ref);
+  return new Map([...entries].filter(([, item]) => item.type === 'blob'));
 }
 export function exactFiles(before: Entries, after: Entries, files: string[]) {
   const diff = [...new Set([...before.keys(),...after.keys()])].filter(p => !isDeepStrictEqual(before.get(p),after.get(p)));

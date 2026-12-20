@@ -4,7 +4,8 @@ import { branchTip, mergePoint, selected, type Get } from './github-api.ts';
 import { prepare, artifactBytes } from './replay-inputs.ts';
 import { execute, image, prerequisite, type Output } from './isolation.ts';
 import { completeRows, pair, sampleCases } from './replay.ts';
-import { atomic, hash, json, read } from './sample.ts';
+import { privateRead } from './private-read.ts';
+import { atomic, hash, json } from './sample.ts';
 
 export const target = 'sample/importer/index.ts';
 const cases = [...sampleCases,
@@ -51,7 +52,7 @@ export function verifier(inputs:Inputs, engine:typeof runtime, dir:string, key:s
     const path = `${dir}/${side}-${binding}.json`;
     if (existsSync(path)) {
       if (!lstatSync(path).isFile()) throw Error('Unsafe receipt');
-      const saved = JSON.parse(read(path));
+      const saved = JSON.parse(privateRead(path));
       if (saved.binding !== binding || saved.digest !== hash(json(saved.data))) throw Error('Receipt mismatch');
       completeRows(saved.data,cases);
       return saved.data;

@@ -37,7 +37,7 @@ export async function preflight() {
   for await (const chunk of createReadStream(binary)) hash.update(chunk);
   if (hash.digest('hex') !== digest) return false;
   return disposable((cwd,env) => {
-    const help = spawnSync(binary,['--help'],{cwd,env,encoding:'utf8',timeout:5000,maxBuffer:65536});
+    const help = spawnSync(binary,['--help'],{cwd,env,encoding:'utf8',timeout:5000,killSignal:'SIGKILL',maxBuffer:65536});
     return help.status === 0 && [...options.filter(a => a.startsWith('--')),'--build-base-model','fail-on-ask','result-json','--prompt -','deny wins']
       .every(flag => help.stdout.includes(flag));
   });
