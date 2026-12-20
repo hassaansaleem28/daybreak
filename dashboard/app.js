@@ -262,6 +262,7 @@ function choose(ref) {
   $('#pr').value=item?wanted:'';
   render();
 }
+const views=new Map();
 async function fetchLocal(path) {
   const res=await fetch(path,{signal:AbortSignal.timeout(8000)});
   if(!res.ok) throw Error('Unavailable');
@@ -274,7 +275,10 @@ function unavailable() {
 async function openView(id,ref,refresh=false) {
   const token=++request;
   try {
-    const next=await fetchLocal('/api/view/'+id);
+    const path=views.get(id);
+    if(!path) throw Error('Unknown run');
+    const next=await fetchLocal(path);
+    if(next.id!==id) throw Error('Unexpected run');
     if(token!==request) return;
     $('#notice').hidden=true;
     if(refresh && next.updated===view.updated) { $('main').hidden=false;heading();return; }
@@ -288,14 +292,18 @@ async function openView(id,ref,refresh=false) {
 async function init() {
   const {selected,entries}=await fetchLocal('/api/index');
   const menu=$('#shift');
-  for(const e of entries) menu.add(new Option(`${date(e.updated,{month:'short',day:'numeric'})} · ${e.mode} / ${e.id.split('-')[1].slice(0,4)}`,e.id));
-  menu.value=entries.some(e=>e.id===stored.get('id'))?stored.get('id'):selected;
+  for(const e of entries) {
+    if(!/^(shift|verify)-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(e.id)) continue;
+    views.set(e.id,'/api/view/'+encodeURIComponent(e.id));
+    menu.add(new Option(`${date(e.updated,{month:'short',day:'numeric'})} · ${e.mode} / ${e.id.split('-')[1].slice(0,4)}`,e.id));
+  }
+  menu.value=views.has(stored.get('id'))?stored.get('id'):selected;
   $('#filter').value=stored.get('filter')||'all';
   if(!$('#filter').value) $('#filter').value='all';
   await openView(menu.value,stored.get('pr'));
   menu.onchange=()=>{
     $('main').hidden=true;$('#filter').value='all';
-    openView(menu.value);
+    void openView(menu.value);
   };
   $('#filter').onchange=()=>choose();
   $('#pr').onchange=()=>choose($('#pr').value);
@@ -308,7 +316,7 @@ async function init() {
   };
   window.addEventListener('resize',()=>{if(view)plot();});
   setInterval(()=>{
-    if(view?.status==='running' && view.id===menu.value && !document.hidden && !$('dialog').open) openView(view.id,wanted,true);
+    if(view?.status==='running' && view.id===menu.value && !document.hidden && !$('dialog').open) void openView(view.id,wanted,true);
   },15000);
 }
 init().catch(unavailable);

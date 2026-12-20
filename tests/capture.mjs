@@ -49,7 +49,7 @@ try {
   let ready=false;
   for(let i=0;i<100 && !ready;i++) {
     await pause(100);
-    const {result}=await run('Runtime.evaluate',{expression:`document.querySelector('#shift')?.value==='${id}' && document.querySelector('h1')?.textContent.length>0 && document.documentElement.scrollWidth<=innerWidth`});
+    const {result}=await run('Runtime.evaluate',{expression:`document.querySelector('#shift')?.value==='${id}' && document.querySelector('#summary')?.textContent.length>0 && document.documentElement.scrollWidth<=innerWidth`});
     ready=result.value;
   }
   assert.equal(ready,true,'Report unavailable or horizontal overflow');

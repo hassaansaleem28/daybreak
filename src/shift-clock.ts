@@ -1,5 +1,6 @@
+const initialClock = Object.freeze({elapsedMs:0,longestMs:0,gaps:0});
 // A gap invalidates the whole sample. Never bridge two processes or credit suspend time.
-export function shiftClock(previous = {elapsedMs:0,longestMs:0,gaps:0}, wall = Date.now(), mono = performance.now()) {
+export function shiftClock(previous:Readonly<{elapsedMs:number;longestMs:number;gaps:number}> = initialClock, wall = Date.now(), mono = performance.now()) {
   let elapsed = previous.elapsedMs, longest = previous.longestMs, gaps = previous.gaps, streak = 0;
   return (now = Date.now(), tick = performance.now()) => {
     const delta = tick - mono;
