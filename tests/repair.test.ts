@@ -1,8 +1,8 @@
 import { authenticate } from '../src/proposal.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { spawnSync } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, chmodSync, statSync, symlinkSync, existsSync } from 'node:fs';
 import { repo, type Get } from '../src/github-api.ts';
 import { githubEnv } from '../src/github-api.ts';
@@ -78,8 +78,9 @@ function fixture(base = sha(), head = sha(), tip = sha()) {
 function verification(base=sha(),head=sha(),revision=sha()) {
   const f = fixture(base,head,base);
   const state = {tip:base,branch:revision,gate:'passed' as 'passed'|'failed'|'unknown',reads:0,interrupt:false};
-  const blob = createHash('sha1').update(`blob ${Buffer.byteLength(replacement)}\0${replacement}`).digest('hex');
+  const blob = execFileSync('/usr/bin/git',['hash-object','--stdin'],{input:replacement,encoding:'utf8'}).trim();
   const get:Get = async path=>{
+    if (path === `git/blobs/${blob}`) return {sha:blob,encoding:'base64',size:Buffer.byteLength(replacement),content:Buffer.from(replacement).toString('base64')};
     if (path.startsWith('compare/')) return {merge_base_commit:{sha:base}};
     if (path === 'git/ref/heads/main') return {ref:'refs/heads/main',object:{type:'commit',sha:state.tip}};
     if (path === 'git/ref/heads/daybreak/repair-17') return {ref:'refs/heads/daybreak/repair-17',object:{type:'commit',sha:state.branch}};

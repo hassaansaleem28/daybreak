@@ -21,10 +21,16 @@ const options = ['--prompt','-','--format','result-json','--prompt-permission-mo
   '--build-provider-profile','openai','--shell-sandbox','required'];
 
 function disposable<T>(fn:(cwd:string,env:NodeJS.ProcessEnv)=>T) {
-  for (const parent of ['/','/tmp']) for (const name of ['.git','.tirion','.agents','AGENTS.md','tirion-settings.toml','.env']) {
+  const uid = process.getuid?.();
+  if (uid === undefined) throw Error('Missing worker identity');
+  const root = join('/run/user',String(uid));
+  const info = lstatSync(root);
+  if (!info.isDirectory() || info.uid !== uid || (info.mode & 0o777) !== 0o700 || realpathSync(root) !== root)
+    throw Error('Private worker runtime unavailable');
+  for (const parent of ['/','/run','/run/user',root]) for (const name of ['.git','.tirion','.agents','AGENTS.md','tirion-settings.toml','.env']) {
     if (existsSync(join(parent,name))) throw Error('Unsafe worker ancestor');
   }
-  const cwd = mkdtempSync('/tmp/daybreak-worker-');
+  const cwd = mkdtempSync(join(root,'daybreak-worker-'));
   try {
     const env = {PATH:'/usr/bin:/bin',HOME:cwd,TIRION_HOME:join(cwd,'state'),TMPDIR:cwd};
     return fn(cwd,env);

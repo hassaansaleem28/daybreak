@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto';
 import { branchTip, sha, type Get } from './github-api.ts';
 import { target, type Identity } from './repair-evidence.ts';
-import { fullTree } from './replay-inputs.ts';
+import { blobText, fullTree } from './replay-inputs.ts';
 export { ci } from './checks.ts';
 
 // The caller has already authenticated the PR head against the reviewed ancestor.
@@ -11,8 +10,8 @@ export async function candidate(get: Get, id: Identity, revision: string, replac
     throw Error('Candidate branch mismatch');
   }
   const [head, published] = await Promise.all([fullTree(get, id.head), fullTree(get, revision, id.head)]);
-  const expected = createHash('sha1').update(`blob ${Buffer.byteLength(replacement)}\0`).update(replacement).digest('hex');
-  if (head.size !== published.size || head.get(target)?.mode !== '100644' || head.get(target)?.sha === expected) {
+  const importer = published.get(target);
+  if (!importer || head.size !== published.size || head.get(target)?.mode !== '100644' || head.get(target)?.sha === importer.sha) {
     throw Error('Unexpected candidate delta');
   }
   for (const [path, before] of head) {
@@ -20,6 +19,8 @@ export async function candidate(get: Get, id: Identity, revision: string, replac
     if (!after || before.type !== after.type || before.mode !== after.mode) throw Error('Candidate tree mismatch');
     // The importer edit necessarily changes its containing tree objects.
     if (before.type === 'tree' && target.startsWith(`${path}/`)) continue;
-    if (after.sha !== (path === target ? expected : before.sha)) throw Error('Unexpected candidate content');
+    if (path !== target && after.sha !== before.sha) throw Error('Unexpected candidate content');
   }
+  // Git object IDs locate content. Require the actual text to match the approved edit.
+  if (await blobText(get, importer.sha) !== replacement) throw Error('Unexpected importer content');
 }

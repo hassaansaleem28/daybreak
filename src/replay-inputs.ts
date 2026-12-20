@@ -43,15 +43,19 @@ async function tree(get: Get, ref: string) {
 }
 export function exactFiles(before: Entries, after: Entries, files: string[]) {
   const diff = [...new Set([...before.keys(),...after.keys()])].filter(p => !isDeepStrictEqual(before.get(p),after.get(p)));
-  return isDeepStrictEqual(diff.sort(),supported) && isDeepStrictEqual([...files].sort(),supported) &&
+  const matches = (paths: string[]) => paths.length === supported.length && supported.every(path => paths.includes(path));
+  return matches(diff) && matches(files) &&
     supported.every(path => before.get(path)?.mode === '100644' && after.get(path)?.mode === '100644');
 }
-async function blob(get: Get, id: string) {
+export async function blobText(get: Get, id: string) {
   const data = z.object({ sha, encoding: z.literal('base64'), content:z.string().max(1_100_000), size:z.number().int().positive().max(750000) })
     .parse(await get(`git/blobs/${sha.parse(id)}`));
-  const text = Buffer.from(data.content,'base64').toString('utf8');
+  const encoded = data.content.replaceAll('\n','').replaceAll('\r','');
+  const bytes = Buffer.from(encoded,'base64');
+  if (bytes.toString('base64') !== encoded) throw Error('Invalid blob encoding');
+  const text = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
   if (id !== data.sha || Buffer.byteLength(text) !== data.size || git(['hash-object','--stdin'],text) !== id) throw Error('Invalid blob');
-  return JSON.parse(text);
+  return text;
 }
 
 // Only the sample's single leaf can move from a private install to an already
@@ -107,7 +111,7 @@ export async function prepare(get: Get, base: string, head: string, files: strin
   for (const path of trusted) {
     if (git(['hash-object','--stdin'],local[path]) !== before.get(path)?.sha) throw Error('Trusted input drift');
   }
-  const [candidateLock,candidateManifest] = await Promise.all(supported.map(p => blob(get,after.get(p)!.sha)));
+  const [candidateLock,candidateManifest] = await Promise.all(supported.map(async p => JSON.parse(await blobText(get,after.get(p)!.sha))));
   const pins = validateTransition(JSON.parse(local[lock]),candidateLock,JSON.parse(local[validator]),candidateManifest);
   const sources = Object.fromEntries(harness.map(path => [path,local[path]]));
   const content = { base, head, harness:hash(json(sources)), lock:hash(local[lock]),

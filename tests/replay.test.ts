@@ -37,6 +37,9 @@ test('exact hoisting delta accepted; altered integrity, scripts, changed harness
     { type:'blob' as const, path, mode:'100644', sha:changed && files.includes(path) ? 'b' : 'a' }]));
   const a = tree(false), b = tree(true);
   assert.ok(exactFiles(a,b,files));
+  assert.ok(exactFiles(a,b,[...files].reverse()));
+  assert.ok(!exactFiles(a,b,[files[0],files[0]]));
+  assert.ok(!exactFiles(a,b,[...files,files[1]]));
   assert.ok(!exactFiles(a,b,files.slice(1)));
   b.get('sample/contracts.ts')!.sha = 'changed';
   assert.ok(!exactFiles(a,b,files));

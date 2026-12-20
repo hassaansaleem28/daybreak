@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import { candidate, ci } from '../src/candidate.ts';
 import { repo, type Get } from '../src/github-api.ts';
@@ -8,7 +8,7 @@ import { target } from '../src/repair-evidence.ts';
 const head = 'a'.repeat(40), revision = 'b'.repeat(40), base = 'c'.repeat(40);
 const id = { head, base, tip: base, baseRef: 'main', number: 2, repo };
 const replacement = 'fixture\n';
-const digest = createHash('sha1').update('blob 8\0fixture\n').digest('hex');
+const digest = execFileSync('/usr/bin/git',['hash-object','--stdin'],{input:replacement,encoding:'utf8'}).trim();
 function remote() {
   const branch = { ref: 'refs/heads/daybreak/repair-2', object: { type: 'commit', sha: revision } };
   const commit = { sha: revision, tree: { sha: revision }, parents: [{ sha: head }] };
@@ -16,7 +16,9 @@ function remote() {
     ({ path, type: 'blob', mode: '100644', sha: base }));
   const published = { sha: revision, truncated: false, tree: structuredClone(tree) };
   published.tree[0].sha = digest;
+  const blob = {sha:digest,encoding:'base64',size:Buffer.byteLength(replacement),content:Buffer.from(replacement).toString('base64')+'\n'};
   const endpoints: Record<string, unknown> = {
+    [`git/blobs/${digest}`]: blob,
     'git/ref/heads/daybreak/repair-2': branch,
     [`git/commits/${head}`]: { sha: head, tree: { sha: head } },
     [`git/commits/${revision}`]: commit,
@@ -24,7 +26,7 @@ function remote() {
     [`git/trees/${revision}?recursive=1`]: published,
   };
   const get: Get = async path => endpoints[path];
-  return { get, published, commit, branch };
+  return { get, published, commit, branch, blob };
 }
 
 test('candidate requires the complete importer-only child on the expected branch', async () => {
@@ -32,6 +34,8 @@ test('candidate requires the complete importer-only child on the expected branch
   await assert.rejects(candidate(remote().get, id, revision.slice(0, 7), replacement));
   await assert.rejects(candidate(remote().get, id, revision, 'other'));
   const changes: ((r: ReturnType<typeof remote>) => void)[] = [
+    r => r.blob.sha = base, r => r.blob.size++, r => r.blob.content += '!',
+    r => r.blob.content = Buffer.from('changed\n').toString('base64'),
     r => r.branch.object.sha = base, r => r.commit.parents.push({ sha: base }),
     r => r.commit.parents[0].sha = base, r => r.published.truncated = true,
     r => r.published.tree.pop(), r => r.published.tree[0].mode = '100755',
