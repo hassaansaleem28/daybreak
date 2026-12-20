@@ -13,7 +13,10 @@
     "github": "node src/github.ts",
     "repair": "node src/repair-cli.ts",
     "verify": "node src/verify-cli.ts",
-    "verify:demo": "node src/verify-cli.ts demo"
+    "verify:demo": "node src/verify-cli.ts demo",
+    "shift": "node src/shift-cli.ts",
+    "dashboard": "node src/dashboard.ts",
+    "dashboard:demo": "node src/dashboard.ts --demo"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

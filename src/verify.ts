@@ -24,7 +24,9 @@ function contracts(p:Proposal, engine:typeof runtime) {
   const check = verifier(p.inputs,engine,dir,key);
   const result = check.verify(p.patch.replacement);
   const count = (rows:typeof result.rows) => rows.filter(r=>r.pass).length;
-  return {version:1,key,known:check.known,restored:result.restored,baseline:count(check.paired.base),
+  const rows = result.rows.map((r,i)=>({id:r.id,service:r.service,quantity:r.input.quantity ?? 'missing',expected:r.expected,
+    baseline:check.paired.base[i].accepted,candidate:check.paired.candidate[i].accepted,proposal:r.accepted}));
+  return {version:1,key,rows,versions:p.inputs.content.pins.map(pin=>pin.version),known:check.known,restored:result.restored,baseline:count(check.paired.base),
     upgrade:count(check.paired.candidate),proposal:count(result.rows),total:result.rows.length};
 }
 async function current(get:Get,p:Proposal,revision:string|undefined,s:Services) {

@@ -46,7 +46,7 @@ export type GithubReport = Review & Mutable & {
   final: { base: string; head: string; baseRef: string | null; tip: string | null } | null; gaps: string[];
 };
 
-export async function reviewPull(get: Get, pr: number, source: 'fixture'|'GitHub', options: {verify?:boolean; live?:boolean} = {}) {
+export async function reviewPull(get: Get, pr: number, source: 'fixture'|'GitHub', options: {verify?:boolean; live?:boolean; observe?:(stage:'selection'|'impact'|'contracts'|'checks', outcome:'refreshed'|'reused'|'measured'|'unavailable', head:string, out:string)=>void} = {}) {
   const pull = await selected(get,pr);
   const initialTip = await branchTip(get,pull.baseRef);
   const implementation = hash(json(readdirSync('src').filter(f => f.endsWith('.ts')).sort().map(f => read(`src/${f}`))) + read('package-lock.json'));
@@ -64,13 +64,18 @@ export async function reviewPull(get: Get, pr: number, source: 'fixture'|'GitHub
   const checkpoint: AgentWorkflowCheckpoint | undefined = analysis && existsSync(resume) ? JSON.parse(read(resume)) : undefined;
   const recovery = checkpoint ? 'Resumed immutable impact' : analysis ? 'Reconciled impact receipt' : 'Fresh impact';
   event(recovery);
+  options.observe?.('selection','refreshed',pull.head,out);
+  if (analysis) options.observe?.('impact','reused',pull.head,out);
   let measurement: Replay = { status:'skipped', reason:'Verification not requested' };
   let planning: Planning;
   let mutable: Mutable;
   let report: GithubReport | undefined;
   const result = await runStages(reviewId, {
     async impact() {
-      analysis ??= await analyze(get,pull);
+      if (!analysis) {
+        analysis = await analyze(get,pull);
+        options.observe?.('impact',analysis.reusable ? 'measured' : 'unavailable',pull.head,out);
+      }
       if (analysis.reusable) atomic(receipt,json(analysis));
     },
     async verification() {
@@ -80,11 +85,13 @@ export async function reviewPull(get: Get, pr: number, source: 'fixture'|'GitHub
           ? await replay(get,dir,reviewId,analysis.mergeBase,pull.head,analysis.files)
           : { status:'unavailable', reason:!initialTip ? 'Independent base tip unavailable' : 'Unsupported or incomplete dependency-only comparison' };
       }
+      options.observe?.('contracts',measurement.status !== 'completed' ? 'unavailable' : measurement.reused?.length === 2 ? 'reused' : 'measured',pull.head,out);
       event('Scoped replay',{ status:measurement.status, reused:measurement.reused });
       planning = await planMigration({ repo, candidate:pull.head, changes:analysis.handoff.changes, jobs:[], history:null,
         policyChange:false, baseTests:measurement.paired?.base ?? [], candidateTests:measurement.paired?.candidate ?? [] },!!options.live);
       event('Migration Planner',{ mode:planning.mode });
       mutable = await refresh(get,pull,analysis.handoff);
+      options.observe?.('checks',mutable.checks.gaps.length ? 'unavailable' : 'refreshed',pull.head,out);
       event('Refreshed checks and history');
     },
     async review() {

@@ -12,6 +12,20 @@ npm ci --ignore-scripts && npm run demo
 
 The install primes npm's cache. The demo runs offline, including both `npm ci --offline` sample installs. A successful CLI exit means the review ran, **not** that the candidate is ready. Open the printed `runs/<run-id>/report.md`, `report.json` and `events.jsonl`. Run `npm run typecheck`, `npm test` and `npm run build` for development.
 
+## The morning edition · Milestone 6
+
+Daybreak runs foreground investigations. It does not post reviews. Start with the [operator runbook](SHIFT.md), or open the fixture edition with `npm run dashboard:demo` (requires pinned Linux Docker and the cached tarballs below). Open **http://127.0.0.1:4173/**, not a public host. The sunrise is decorative; its interactive axis plots recorded times in your local zone.
+
+```sh
+npm run shift -- preflight --repo hassaansaleem28/daybreak
+npm run shift -- once --repo hassaansaleem28/daybreak
+npm run dashboard -- --shift "$SHIFT_ID"
+# Alternatively, after stopping the server:
+npm run dashboard -- --snapshot "$VERIFY_ID"
+```
+
+Use the full `shift-…` or `verify-…` basename printed by the command that created it. `once` exits after one bounded poll. Dashboard requests never initiate polls, contact providers, generate proposals or change state. Open **Evidence** for changed cases and exact revisions, **Activity** for handoffs, or select a horizon marker. Copy or download the sanitized brief and inspect it privately before sharing. Snapshots do not establish current readiness. Separate review and repair harnesses may have different denominators. A fixture guard remains a fixture even when the dependency inputs came from GitHub.
+
 ## Read-only GitHub review
 
 Install the GitHub CLI in `/usr/bin`, `/usr/local/bin`, `/opt/homebrew/bin` or `~/.local/bin` and authenticate with `gh auth login` for github.com. Use an account with access to `hassaansaleem28/daybreak` and only read permissions for metadata, pull requests, contents, checks, commit statuses and issues. Verify `gh auth status` locally. Never paste credentials into command arguments or reports. This version deliberately rejects other repositories.
