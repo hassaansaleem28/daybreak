@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { number, repo, sha } from './github-api.ts';
+import { workerFields, workerSummary } from './dashboard/worker.ts';
 import { privateRead } from './private-read.ts';
 import { runId } from './proposal.ts';
 import { target } from './repair-evidence.ts';
@@ -64,7 +65,7 @@ const gate = z.object({status:z.enum(['passed','failed','unknown']),reason:z.str
 const observation = z.object({at:time,main:gate,matched:z.boolean(),original:checks,quality:gate.nullable(),checks:gate.extend({revision:sha}).nullable()});
 const rows = z.array(row).min(2).max(100);
 const digest = z.string().regex(/^[0-9a-f]{64}$/);
-const verification = z.object({version:z.literal(1),id:identity,mergeBase:sha,created:time,repair:runId,mode:z.enum(['fixture','tirion']),
+const verification = z.object({version:z.literal(1),id:identity,mergeBase:sha,created:time,repair:runId,...workerFields,
   original:verdict,proposal:z.enum(['BLOCKED','INCOMPLETE','LOCAL ONLY','ELIGIBLE FOR HUMAN REVIEW']),link:z.boolean(),
   published:sha.nullable(),local:z.object({patch:digest,fingerprint:digest,sha:z.null()}),first:observation,last:observation,
   contracts:z.object({known:z.boolean(),restored:z.boolean(),baseline:z.int(),upgrade:z.int(),proposal:z.int(),total:number,
@@ -99,6 +100,8 @@ export function snapshot(id:string) {
   const item = {...r.id,ref:id,mergeBase:r.mergeBase,at:last.at,stale,regression:c.known && !stale && cases.some(x=>x.service==='importer' && x.quantity==='missing' && !x.baseline && x.candidate),
     rows:stale?[]:cases,replay:stale?'stale':'completed',versions:c.versions ?? [],original:stale?'INCOMPLETE':r.original,
     ...observed(last.original,r.id.head),proposal:stale?'INCOMPLETE':r.proposal,published,ci:published && !stale ? last.checks?.status ?? 'unknown':'unknown',
-    gate:published && !stale ? last.quality?.status ?? 'unknown':'unknown',diff,fixture:r.mode==='fixture'};
+    gate:published && !stale ? last.quality?.status ?? 'unknown':'unknown',diff,fixture:r.mode==='fixture',
+    mode:r.mode,attempt:r.attempt,elapsedMs:r.elapsedMs,usage:r.usage,reconciled:r.reconciled,
+    workerSummary:`${workerSummary(r)} · independent verification: ${stale?'stale — refresh before acting':r.proposal}. ${diff?'Review the local guard and current main.':'Local diff unavailable; inspect the evidence.'}`};
   return {item,created:r.created,first:first.at,repair:r.repair,main:last.main.reason==='DAYBREAK_SONAR_TOKEN is missing'?'missing token':last.main.status};
 }

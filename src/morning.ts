@@ -1,3 +1,4 @@
+import { workerSummary } from './dashboard/worker.ts';
 import type { Morning } from './verify.ts';
 import type { Gate } from './sonar.ts';
 
@@ -20,6 +21,7 @@ export function markdown(r:Morning) {
   return [r.decision,'',`**Next:** ${r.action}`,'',...rows,'',
     `PR base ${id.base} · merge base ${r.mergeBase} · head ${id.head}`,
     `Original CI: build ${build?.status ?? 'unknown'}; GitHub Sonar observations only: ${sonar.join(', ') || 'none'}.`,
+    workerSummary(r),
     `Local SHA-256 ${r.local.fingerprint} (not a commit), ${r.mode} attempt ${r.attempt} at ${r.created}.`,
     r.link ? '[Inspect local importer patch](proposal.diff)' : 'Patch withheld.',
     `Published candidate requested: ${r.published ?? 'none'}. Identity rechecked: ${r.published && r.first.matched && last.matched ? 'matched' : 'not established'}.`,

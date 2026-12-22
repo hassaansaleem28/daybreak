@@ -25,7 +25,7 @@ test('repair protects existing storage and keeps unrelated credentials out of gh
   assert.equal(statSync(dir).mode & 0o777,0o700);
   symlinkSync('.',`${dir}/link`);
   assert.throws(()=>privateDir(`${dir}/link`));
-  for (const name of ['DAYBREAK_API_KEY','DAYBREAK_REPAIR_KEY','DAYBREAK_SONAR_TOKEN','NODE_OPTIONS'])
+  for (const name of ['DAYBREAK_API_KEY','DAYBREAK_REPAIR_KEY','DAYBREAK_CEREBRAS_KEY','DAYBREAK_SONAR_TOKEN','NODE_OPTIONS'])
     assert.equal(Object.hasOwn(githubEnv(),name),false);
 });
 const original = read(target);

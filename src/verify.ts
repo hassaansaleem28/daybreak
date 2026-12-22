@@ -69,6 +69,7 @@ function summary(p:Proposal,request:Request,c:ReturnType<typeof contracts>,first
   }[proposal];
   return {version:1,decision:`${p.mode} · PR #${p.id.number} at ${p.id.head.slice(0,7)}: ${original}; proposal: ${proposal}.`,
     original,proposal,action,mode:p.mode,repair:request.run,created:p.created,attempt:p.attempt,id:p.id,mergeBase:p.inputs.content.base,
+    worker:p.worker,elapsedMs:p.elapsedMs,usage:p.usage,reconciled:p.reconciled,
     local:{fingerprint:p.fingerprint,patch:hash(p.patch.diff),sha:null},published:request.revision ?? null,
     contracts:c,first,last,link:first.matched && last.matched && c.known && c.restored};
 }

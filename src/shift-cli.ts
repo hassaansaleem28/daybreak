@@ -9,6 +9,7 @@ import { privateDir } from './repair.ts';
 import { artifactBytes } from './replay-inputs.ts';
 import { atomic, read } from './sample.ts';
 import { lockShift, shiftId, type Plan } from './shift-store.ts';
+import { parseScope, type Scope } from './consent.ts';
 import { runShift } from './shift.ts';
 
 const help = `npm run shift -- preflight --repo ${repo}
@@ -17,12 +18,19 @@ npm run shift -- watch --repo ${repo} --duration-minutes 375 --interval-minutes 
 npm run shift -- resume --id shift-<uuid>
 npm run shift -- rehearsal
 Foreground only. Duration 1–720 minutes; interval 1–60 minutes; maximum 120 polls.
-Read-only investigation; rehearsal is offline. Ctrl-C stops after current work.`;
+GitHub read-only. No generation unless once/watch includes the exact authorization suffix printed by repair preview.
+Offline public request: npm run repair -- --public-task. Rehearsal is offline. Ctrl-C stops after current work.`;
 function minutes(value:string,max:number) {
   if (!/^[1-9]\d{0,2}$/.test(value) || Number(value)>max) throw Error('Invalid minutes');
   return Number(value)*60_000;
 }
-export function parseShift(args:string[]):Plan|string {
+export function parseShift(args:string[]):(Plan & {expected?:Scope})|string {
+  const size = args[0]==='once' ? 3 : args[0]==='watch' ? 7 : 0;
+  if (size && args.length>size) {
+    const plan = parseShift(args.slice(0,size));
+    if (typeof plan==='string') throw Error('Invalid plan');
+    return {...plan,expected:parseScope(args.slice(size))};
+  }
   const [op,flag,value,d,duration,i,interval] = args;
   if (args.length===1 && (op==='--help'||op==='help')) return 'help';
   if (args.length===1 && op==='rehearsal') return {mode:'rehearsal',durationMs:0,intervalMs:2000};
@@ -47,7 +55,7 @@ async function preflight() {
     }
     console.log('Private writable state and foreground lock OK. Max 3 PRs/poll; 100 GETs, 24 MiB, 120s per phase. No model budget.');
     try {
-      execFileSync('/usr/bin/git',['rev-parse','--verify','HEAD'],{stdio:'ignore',timeout:3000});
+      execFileSync('/usr/bin/git',['rev-parse','--verify','HEAD'],{env:{},stdio:'ignore',timeout:3000});
       const nodes = JSON.parse(read('package-lock.json')).packages;
       for (const pin of ['node_modules/zod','sample/validation/node_modules/zod']) artifactBytes(nodes[pin]);
       console.log('Git checkout and pinned npm cache OK.');
@@ -69,7 +77,8 @@ async function main() {
   const stop = ()=>controller.abort();
   process.once('SIGINT',stop);
   process.once('SIGTERM',stop);
-  const report = await runShift(command,controller.signal);
+  const start = ({expected,...plan}:Plan & {expected?:Scope})=>runShift(plan,controller.signal,expected);
+  const report = await (typeof command==='string' ? runShift(command,controller.signal) : start(command));
   console.log(`${report.status} · ${report.elapsedMs} ms measured · ${report.gaps} gaps`);
   if (report.status==='failed') {
     console.error('Poll incomplete. Check gh authentication, access and rate limits; see shift journal.');

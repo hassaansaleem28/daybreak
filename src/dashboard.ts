@@ -24,9 +24,13 @@ export function options(args:string[]) {
   return {port,selected};
 }
 
+export function demoEnv({PATH,HOME,npm_config_cache}:NodeJS.ProcessEnv) {
+  return {PATH,HOME,npm_config_cache};
+}
 function demo() {
   // Run exactly the verify:demo entrypoint once. Never guess the newest report.
-  const output = execFileSync(process.execPath,['src/verify-cli.ts','demo'],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  const output = execFileSync(process.execPath,['src/verify-cli.ts','demo'],{encoding:'utf8',stdio:['ignore','pipe','pipe'],
+    env:demoEnv(process.env)});
   const id = /^Synthetic PR · .* runs\/(verify-[a-f0-9-]+)\/report\.md$/m.exec(output)?.[1];
   if (!id || !validId.test(id)) throw Error('Offline verification unavailable');
   return id;

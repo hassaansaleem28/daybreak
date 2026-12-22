@@ -1,23 +1,32 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daybreak — Morning brief</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
+<title>Daybreak · Dependency review</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
 </head><body>
-<header><div class="wrap mast"><div class="brand"><img src="/mark.svg" width="38" height="34" alt="">Daybreak</div>
-<nav aria-label="Sections"><button data-page="brief" aria-current="page">Morning brief</button><button data-page="activity">Activity</button><button data-page="evidence">Evidence</button></nav>
-<div class="picker"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v12H3zM6 2v5m8-5v5M3 9h14"/></svg><select id="shift" aria-label="Shift or snapshot"></select></div></div></header>
-<div id="notice" role="status">Opening the local edition…</div>
+<header>
+  <div class="brand"><img src="/mark.svg" width="34" height="30" alt="">Daybreak</div>
+  <span id="repo"></span>
+  <select id="shift" aria-label="Shift or snapshot"></select>
+  <div id="stamp"><b id="mode"></b><time id="observed"></time></div>
+  <details id="export" hidden><summary>Export ↓</summary><div><button id="copy">Copy brief</button><a id="download" download>Download Markdown</a></div></details>
+</header>
+<div id="notice" role="status">Opening local evidence…</div><div id="announce" class="sr" role="status"></div>
 <main hidden>
-<section class="sky"><div class="landscape"></div><div class="wrap lead">
-<div class="eyebrow"><span id="mode"></span><span id="date"></span><span id="repo"></span></div>
-<h1>Morning brief</h1><p id="deck"></p>
-<div class="timeline"><div id="plot"></div><div class="axis"><span id="start"></span><span id="duration"></span><span id="end"></span></div></div>
-</div></section>
-<div class="wrap"><div id="summary" aria-live="polite"></div><div id="warning" hidden></div>
-<div id="tools"><div class="filters"><select id="filter" aria-label="Filter by status"><option value="all">All statuses</option><option>BLOCKED</option><option>INCOMPLETE</option><option>HUMAN REVIEW</option><option>READY FOR REVIEW</option></select><select id="pr" aria-label="Pull request and comparison"></select></div>
-<div class="exports"><button id="copy"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M12 4V2H3v11h1"/></svg>Copy brief</button><a id="download" download><svg viewBox="0 0 20 20"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Markdown</a></div></div>
-<div id="columns"><article id="story"></article><aside id="side"></aside></div>
-<footer><span>Daybreak &nbsp; / &nbsp; Local evidence only</span><span id="stamp"></span></footer>
-</div></main>
-<dialog aria-labelledby="eventTitle"><button aria-label="Close handoff" id="close">×</button><div id="detail"></div></dialog>
+  <section id="briefing" aria-label="Run summary"></section>
+  <aside aria-label="Pull requests">
+    <div class="line"><h2>Review queue</h2><b id="count"></b></div>
+    <p id="summary"></p>
+    <div class="tools"><input id="search" type="search" placeholder="Search PRs" aria-label="Search pull requests">
+    <select id="filter" aria-label="Filter by status"><option value="all">All statuses</option><option>BLOCKED</option><option>INCOMPLETE</option><option>HUMAN REVIEW</option><option>READY FOR REVIEW</option></select></div>
+    <div id="queue"></div><p id="coverage"></p>
+    <button id="activity">Shift activity <span>→</span></button><div id="earlier"></div>
+  </aside>
+  <article><button id="back">← Review queue</button>
+    <div id="heading"></div>
+    <nav aria-label="Review sections"><button data-page="brief">Review</button><button data-page="evidence">Evidence</button><button data-page="activity">Activity</button></nav>
+    <div id="trail" aria-label="Recorded stages"></div>
+    <div id="story"></div>
+  </article>
+</main>
+<dialog aria-labelledby="eventTitle"><button aria-label="Close event" id="close">×</button><div id="detail"></div></dialog>
 </body></html>

@@ -13,9 +13,9 @@ export const shiftId = z.string().regex(/^shift-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f
 const evidence = z.string().regex(/^(gh|verify)-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 const natural = z.int().nonnegative();
 const event = z.strictObject({at:z.iso.datetime(),cycle:natural,
-  elapsedMs:natural.optional(),
-  stage:z.enum(['shift','discovery','main','selection','impact','contracts','checks','review','handoff','verification','idle','clock']),
-  outcome:z.enum(['started','resumed','recovered','complete','stopped','failed','refreshed','empty','truncated','unavailable','changed','reused','measured','linked','rejected','backoff','gap','waiting','passed','unknown','missing token','BLOCKED','INCOMPLETE','HUMAN REVIEW','READY FOR REVIEW']),
+  elapsedMs:natural.optional(),attempt:z.literal(1).optional(),workerMs:natural.optional(),
+  stage:z.enum(['cerebras','shift','discovery','main','selection','impact','contracts','checks','review','handoff','verification','idle','clock']),
+  outcome:z.enum(['quota','payment required','denied','timeout','uncertain','missing consent','started','resumed','recovered','complete','stopped','failed','refreshed','empty','truncated','unavailable','changed','reused','measured','linked','rejected','backoff','gap','waiting','passed','unknown','missing token','BLOCKED','INCOMPLETE','HUMAN REVIEW','READY FOR REVIEW']),
   pr:z.int().positive().optional(),ref:evidence.optional(),input:sha.optional()});
 export type ShiftEvent = z.infer<typeof event>;
 const plan = z.strictObject({mode:z.enum(['live','rehearsal']),durationMs:natural.max(720*60_000),intervalMs:natural.min(2000).max(60*60_000)})
@@ -31,7 +31,7 @@ export type ShiftReport = z.infer<typeof progress> & Omit<z.infer<typeof manifes
 export function lockShift() {
   privateDir('.daybreak');
   const fd = openSync('.daybreak','r');
-  if (spawnSync('/usr/bin/flock',['-n','3'],{stdio:['ignore','ignore','ignore',fd],timeout:3000}).status !== 0) {
+  if (spawnSync('/usr/bin/flock',['-n','3'],{env:{},stdio:['ignore','ignore','ignore',fd],timeout:3000}).status !== 0) {
     closeSync(fd);
     throw Error('Shift already running or flock unavailable');
   }
@@ -77,7 +77,7 @@ export function openShift(request:Plan|string) {
   const report:ShiftReport = {...base,...prior,status:'running',mode:plan.mode,updated:now(),tip:null,main:'unknown',reviews:[],verifications:[],events};
   let cycle = events.at(-1)?.cycle ?? 0;
   const log = `${dir}/${segment(index)}`;
-  function emit(stage:ShiftEvent['stage'],outcome:ShiftEvent['outcome'],detail:Pick<ShiftEvent,'pr'|'input'|'ref'>={}) {
+  function emit(stage:ShiftEvent['stage'],outcome:ShiftEvent['outcome'],detail:Pick<ShiftEvent,'pr'|'input'|'ref'|'attempt'|'workerMs'>={}) {
     if (stage!=='clock') sample();
     const row = event.parse({at:now(),elapsedMs:report.elapsedMs,cycle,stage,outcome,...detail});
     appendFileSync(log,JSON.stringify(row)+'\n',{mode:0o600,flush:true});

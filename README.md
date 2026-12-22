@@ -12,9 +12,15 @@ npm ci --ignore-scripts && npm run demo
 
 The install primes npm's cache. The demo runs offline, including both `npm ci --offline` sample installs. A successful CLI exit means the review ran, **not** that the candidate is ready. Open the printed `runs/<run-id>/report.md`, `report.json` and `events.jsonl`. Run `npm run typecheck`, `npm test` and `npm run build` for development.
 
+## One scoped repair · Milestone 7
+
+GitHub stays read-only. By default there is no model request. See the [operator runbook](SHIFT.md) for the exact authorization, offline tests, uninterrupted watch and recovery. `npm run repair -- --public-task` shows the exact static request without network access. Only an explicit owner-approved invocation of `--run-cerebras` can use direct Cerebras Inference from the Omega proposal stage. Tirion built this adapter; it is **not** a call through Tirion or the planner. The pinned manual OpenAI/Tirion adapter below shares the same live reservation. Never smoke-test either provider against a head reserved for the watch.
+
+The only reviewed model is [`gpt-oss-120b`](https://inference-docs.cerebras.ai/models/openai-oss.md), using [strict structured output](https://inference-docs.cerebras.ai/capabilities/structured-outputs) and [Chat Completions](https://inference-docs.cerebras.ai/api-reference/openapi.yaml). One fixed direct HTTPS POST, no tools, redirects, retries, streams or fallback. Limits: 4 KiB request body, 45 seconds including reads, 32 KiB response and 1,000 completion tokens including reasoning. The provider sees a public synthetic table and abstract symbols, not source, paths, PR data, identifiers or logs. Treat submitted data as disclosed to a third party; review its current retention and data-use terms. The model selects an ordered guard. Daybreak discards reasoning, assembles code locally using fixed terms, validates the exact one-line edit, and independently retests the local draft. No substitution on failure. The original stays blocked when the regression is reproduced. Local success says nothing about remote candidate CI.
+
 ## The morning edition · Milestone 6
 
-Daybreak runs foreground investigations. It does not post reviews. Start with the [operator runbook](SHIFT.md), or open the fixture edition with `npm run dashboard:demo` (requires pinned Linux Docker and the cached tarballs below). Open **http://127.0.0.1:4173/**, not a public host. The sunrise is decorative; its interactive axis plots recorded times in your local zone.
+Daybreak runs foreground investigations. It does not post reviews. Start with the [operator runbook](SHIFT.md), or open the fixture edition with `npm run dashboard:demo` (requires pinned Linux Docker and the cached tarballs below). Open **http://127.0.0.1:4173/**, not a public host. Select a PR in the review queue; recorded times use your local zone.
 
 ```sh
 npm run shift -- preflight --repo hassaansaleem28/daybreak
@@ -24,7 +30,7 @@ npm run dashboard -- --shift "$SHIFT_ID"
 npm run dashboard -- --snapshot "$VERIFY_ID"
 ```
 
-Use the full `shift-…` or `verify-…` basename printed by the command that created it. `once` exits after one bounded poll. Dashboard requests never initiate polls, contact providers, generate proposals or change state. Open **Evidence** for changed cases and exact revisions, **Activity** for handoffs, or select a horizon marker. Copy or download the sanitized brief and inspect it privately before sharing. Snapshots do not establish current readiness. Separate review and repair harnesses may have different denominators. A fixture guard remains a fixture even when the dependency inputs came from GitHub.
+Use the full `shift-…` or `verify-…` basename printed by the command that created it. `once` exits after one bounded poll. Dashboard requests never initiate polls, contact providers, generate proposals or change state. Open **Evidence** for changed cases and exact revisions, or **Activity** for handoffs and event details. Copy or download the sanitized brief and inspect it privately before sharing. Snapshots do not establish current readiness. Separate review and repair harnesses may have different denominators. A fixture guard remains a fixture even when the dependency inputs came from GitHub.
 
 ## Read-only GitHub review
 
@@ -83,9 +89,9 @@ node --test tests/repair.test.ts
 DAYBREAK_TEST_DOCKER=yes node --test --test-name-pattern='real isolated Docker' tests/repair.test.ts
 ```
 
-The first uses synthetic GitHub data, a **fixture worker** and simulated runner, including a SIGKILL during retest. The second uses a fixture PR and worker but real pinned Docker and digest-checked cached Zod packages. Neither is live Tirion evidence. The private `.daybreak/repair-*` folder tracks attempts per repository/PR/head and worker mode. Keep this trusted single-machine storage intact; do not share it across untrusted writers or erase reservations to retry. Every restart runs fresh eligibility, then reconciles matching atomic receipts rather than resuming past mutable checks. Bindings cover refs, artifacts, harness, implementation, runtime, policy, worker identity and proposed content. A changed binding, incomplete reservation, timeout or uncertain provider result stops dispatch for human investigation. Concurrent processes cannot both reserve the same attempt. This does not guarantee exactly-once provider billing or coordinate separate checkouts.
+The first uses synthetic GitHub data, a **fixture worker** and simulated runner, including a SIGKILL during retest. The second uses a fixture PR and worker but real pinned Docker and digest-checked cached Zod packages. Neither is live Tirion evidence. The private `.daybreak/repair-*` folder tracks live attempts per repository/PR/head across both adapters, independent of main, base, worker, model, shift and command. Fixtures have separate evidence-bound storage. Keep this trusted single-machine storage intact; do not share it across untrusted writers or erase reservations to retry. Every restart runs fresh eligibility, then reconciles matching atomic receipts rather than resuming past mutable checks. Bindings cover refs, artifacts, harness, implementation, runtime, policy, worker identity and proposed content. A changed binding, incomplete reservation, timeout or uncertain provider result stops dispatch for human investigation. Concurrent processes cannot both reserve the same attempt. This does not guarantee exactly-once provider billing or coordinate separate checkouts.
 
-### Later live smoke only — requires separate data and spending approval
+### Legacy Tirion adapter — separate data and spending approval, never a watch fallback
 
 Use a trusted Linux host and the reviewed native `~/.local/bin/tirion` 0.5.0.983+a793bae22837, not a shell shim. Check the binary digest and flags without inference:
 

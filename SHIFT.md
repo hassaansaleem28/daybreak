@@ -16,6 +16,58 @@ Preflight exercises the exclusive lock, private storage, Git, cache integrity, D
 
 Omega's `DaybreakShiftV1` coordinates discovery, investigation and handoff. Each investigation runs the existing Impact Analyst, scoped Docker verification, offline planner and Review Agent. This path uses Echo and deterministic policy, not model inference. A review does not require a repair. A prior real repair is only a hint: verification must authenticate it again against matching inputs. Fixture proposals are excluded. No branch creation, comments, approvals or merging.
 
+## Optional direct Cerebras proposal (M7)
+
+A successful model list does not verify inference credit. If a synthetic probe returns HTTP 402, stop before starting an authorized watch. Check [Cerebras Billing](https://inference-docs.cerebras.ai/console/account-billing) for remaining trial credit and expiry. Do not enable billing or auto-retry. A 402 during a real repair consumes the local attempt reservation even if no model output was produced. A separate synthetic probe has no PR reservation.
+
+Skip this section for read-only operation. Offline development, with trusted dependencies installed, local Docker and both cache entries ready:
+
+```sh
+npm run typecheck && npm run build
+DAYBREAK_TEST_DOCKER=yes npm test
+DAYBREAK_TEST_DOCKER=yes node --test tests/cerebras.test.ts tests/m7.test.ts
+npm run verify:demo && npm run demo && npm run shift -- rehearsal
+git diff --check
+npm run repair -- --public-task
+```
+
+The last command prints the exact public JSON offline. The following preview reads GitHub and uses isolated replay, **not inference**. Replace placeholders from a fresh review; never pass credentials as flags. The policy requires explicit batch quantities, preserving checkout defaults.
+
+```sh
+PR='<approved PR number>'
+npm run repair -- --repo hassaansaleem28/daybreak --pr "$PR" --preserve-explicit-batch-quantity
+npm run verify -- main
+```
+
+Check all three full lowercase revisions and the unchanged event gate. For independent main evidence use `DAYBREAK_SONAR_TOKEN` at sonarcloud.io for `hassaansaleem28_daybreak`. A personal token inherits user permissions: prefer a dedicated account with only project Browse. `verify -- main` checks the exact current revision, not the PR or local draft.
+
+**Only after review and explicit approval for the recorded watch:** verify the account's current free trial, model support, remaining quota, data-use terms and absence of paid billing. Listing a model does not prove free access. Stop if uncertain; never enable billing. Use a scoped secret launcher to inject only `DAYBREAK_CEREBRAS_KEY`, `DAYBREAK_CEREBRAS_MODEL=gpt-oss-120b` and `DAYBREAK_ALLOW_CEREBRAS=yes` for generation. Desktop Secret Service is not inherited; Daybreak does not load it or `.env`. No general planner or Tirion key is needed. Keep the machine awake and follow the continuity instructions below. Use the exact argument order printed by preview:
+
+```sh
+HEAD_SHA='<fresh approved head>'
+BASE_SHA='<fresh approved PR base>'
+MAIN_SHA='<fresh approved main>'
+npm run shift -- watch --repo hassaansaleem28/daybreak --duration-minutes 375 --interval-minutes 10 \
+  --pr "$PR" --preserve-explicit-batch-quantity --run-cerebras --model gpt-oss-120b \
+  --expected-head "$HEAD_SHA" --expected-base "$BASE_SHA" --expected-main "$MAIN_SHA" --max-requests 1
+```
+
+This replaces the read-only watch below, not an additional run. The suffix starting at `--pr` also works after `npm run shift -- once --repo hassaansaleem28/daybreak` or `npm run repair -- --repo hassaansaleem28/daybreak`. **Do not use either for a smoke test:** both can consume the only live attempt. No separate connectivity probe. One authorized PR, one head, one request maximum, no provider switching. Selection still rotates; a changed or missing PR is not substituted. The private `.daybreak/shift-<uuid>.budget` binds a recovery key, not permission. An incomplete reservation or timeout needs human inspection, never an automatic retry. Preserve state across restarts. A complete matching receipt can be revalidated and independently verified even without a prior verification report. A standalone repair produces only local evidence; verify its run ID explicitly.
+
+After interruption, stop the scoped launcher and use a clean terminal without provider credentials. Resume only an incomplete shift. Review the journal, missing checks, local diff and independent comparison separately from the smaller review replay:
+
+```sh
+npm run shift -- resume --id "$SHIFT_ID"
+npm run dashboard -- --shift "$SHIFT_ID"
+# After Ctrl+C, recheck the exact local repair if needed:
+npm run verify -- --repo hassaansaleem28/daybreak --pr "$PR" --run "$REPAIR_RUN"
+npm run dashboard -- --snapshot "$VERIFY_ID"
+# After Ctrl+C, clear any manually exported variables in this shell:
+unset DAYBREAK_CEREBRAS_KEY DAYBREAK_CEREBRAS_MODEL DAYBREAK_ALLOW_CEREBRAS DAYBREAK_SONAR_TOKEN
+```
+
+Do not delete attempts, checkpoints or evidence. No live generation or six-hour continuity is proven by development tests.
+
 ## Morning edition
 
 Use the generated basename, never an absolute path. Run one server at a time or add `--port 4174`. Open the printed `http://127.0.0.1:4173/` address. Keep it on this machine; don't expose or proxy the port. Stop with Ctrl+C.
@@ -28,7 +80,13 @@ npm run dashboard:demo
 
 The demo explicitly generates an offline synthetic PR and deterministic proposal using real cached Docker contracts **before** listening. For a separate experiment on actual PR inputs, only if choosing the explicit-quantity fixture policy, run `npm run verify -- fixture --repo hassaansaleem28/daybreak --pr 2 --preserve-explicit-batch-quantity`. Use its `verify-…` ID with `--snapshot`. Neither fixture is an autonomous repair or a qualifying shift.
 
-The selected report and recent validated entries are exposed through same-origin GETs. The selector is bounded to 12 entries from a limited directory scan; launch older evidence explicitly. URL fragments preserve selections. A visible running report refreshes every 15 seconds; opening a page never starts a workflow. Read-only is not authentication: other local processes may access the port. Markdown omits patch source; the local diff view shows only a reconstructed, digest-matched importer edit. Review exports and screenshots for private repository names and identifiers before sharing. Historical snapshots are not reverified by the server.
+The selected report and recent validated entries are exposed through same-origin GETs. The selector is bounded to 12 entries from a limited directory scan; launch older evidence explicitly. URL fragments preserve selections. A visible running report refreshes every 15 seconds; opening a page never starts a workflow. Read-only is not authentication: other local processes may access the port. Markdown and the local diff view can contain a reconstructed, digest-matched importer edit. Review exports and screenshots for private repository names and identifiers before sharing. Historical snapshots are not reverified by the server.
+
+### 30-second morning review
+
+- **0–10 s:** On the saved read-only poll, select blocked PR #2 in the queue. Point out the partial poll and the two incomplete reviews. Follow Zod through shared validation: checkout allows the default; batch import now accepts a missing quantity.
+- **10–20 s:** Open **Evidence**. Compare the expected rejection with the upgrade’s acceptance (6/6 → 5/6). There is no paired proposal. Open **Activity** and inspect a reused receipt.
+- **20–30 s:** Explicitly switch to the separately served **fixture snapshot** (use its own `--snapshot` server if outside the recent list). The extended harness shows 16/16 → 14/16 → 16/16. Expand **Full context**. Original **BLOCKED**, proposal **LOCAL ONLY**: not live AI, a published candidate, or an overnight qualification.
 
 ## Recovery rehearsal (not qualification)
 

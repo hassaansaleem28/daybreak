@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { provenance } from '../src/cerebras.ts';
 import { repo } from '../src/github-api.ts';
 import { atomic, json } from '../src/sample.ts';
 import { loadView, markdown, renderShift } from '../src/shift-view.ts';
@@ -44,6 +45,44 @@ test('fixture snapshot exports only safe scoped evidence and drops mismatched pa
   save();
   assert.throws(()=>loadView(id));
 });
+test('Cerebras snapshot exports only verified worker labels, usage and scoped outcomes',t=>{
+  const id = dir(t,'verify');
+  const path = `runs/${id}/report.json`;
+  const r = {...evidence(),mode:'cerebras',worker:provenance,attempt:1,elapsedMs:801,reconciled:true,
+    usage:{input_tokens:38,output_tokens:12,reasoning:secret}};
+  atomic(path,json(r));
+  const view = loadView(id);
+  const text = markdown(view);
+  assert.match(text,/Direct Cerebras · gpt-oss-120b · AI-proposed guard logic, local code assembly/);
+  assert.match(text,/reused repair receipt · attempt 1 · generation 801 ms · tokens: input 38, output 12, total unknown/);
+  assert.match(text,/BLOCKED · LOCAL ONLY/);
+  assert.match(text,/candidate CI unknown/);
+  assert.ok(!(JSON.stringify(view)+text).includes(secret));
+  for (const change of [{worker:secret},{usage:{input_tokens:-1}},{attempt:2}]) {
+    atomic(path,json({...r,...change}));
+    assert.throws(()=>loadView(id));
+  }
+});
+
+test('Cerebras journal keeps local success separate from independent verification and closes failure labels',t=>{
+  const id = dir(t,'shift');
+  const record = {version:1,id,repo,mode:'live',status:'complete',started:at,updated:at,elapsedMs:1,longestMs:1,gaps:0,tip,main:'unknown',reviews:[],verifications:[]};
+  const detail = {at,cycle:1,stage:'cerebras',pr:91,input:head,raw:secret};
+  const render = (outcome:string,extra={})=>renderShift({...record,events:[{...detail,outcome,...extra}]});
+  assert.match(renderShift({...record,events:[]}),/No Cerebras attempt recorded/);
+  for (const outcome of ['quota','payment required','denied','timeout','unavailable','rejected','uncertain','missing consent','changed']) {
+    const text = render(outcome);
+    assert.ok(text.includes(outcome) && !text.includes(secret));
+    assert.match(text,/do not retry automatically/);
+  }
+  for (const outcome of ['measured','reused']) assert.match(render(outcome,{attempt:1,workerMs:20}),/locally verified · attempt 1 · generation 20 ms. Check independent verification/);
+  assert.match(render('reused',{attempt:1}),/Historical only — no matching current review/);
+  assert.throws(()=>render(secret));
+  assert.throws(()=>render('linked'));
+  assert.throws(()=>render('quota',{ref:`verify-${randomUUID()}`}));
+  assert.throws(()=>render('measured',{attempt:2}));
+});
+
 test('dashboard rejects traversal, oversized or linked reports and arbitrary journal text',t=>{
   const id = dir(t,'shift');
   const path = `runs/${id}/report.json`;

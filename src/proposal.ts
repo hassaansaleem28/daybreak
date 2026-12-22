@@ -5,6 +5,7 @@ import { image } from './isolation.ts';
 import { privateRead } from './private-read.ts';
 import { identity, target, type runtime } from './repair-evidence.ts';
 import { implementationId, policy, repairDirectory } from './repair.ts';
+import { provenance } from './cerebras.ts';
 import { usage, validate } from './repair-worker.ts';
 import { hash, json } from './sample.ts';
 
@@ -17,7 +18,7 @@ const row = z.strictObject({id:z.string().regex(/^case-[0-7]$/),service:z.enum([
   quantity:z.union([z.number(),z.literal('missing')]),expected:z.boolean(),baseline:z.boolean(),candidate:z.boolean(),proposal:z.boolean()});
 const report = z.strictObject({id:z.strictObject({repo:z.literal(repo),number:z.number().int().positive(),base:sha,head:sha,tip:sha,baseRef:z.literal('main')}),
   mergeBase:sha,key:digest,policy:z.literal(policy),implementation:digest,originalDecision:z.literal('BLOCKED'),
-  status:z.string(),reason:z.string(),rows:z.array(row).length(16),mode:z.enum(['fixture','tirion']),worker:z.string().max(200),
+  status:z.string(),reason:z.string(),rows:z.array(row).length(16),mode:z.enum(['fixture','tirion','cerebras']),worker:z.string().max(200),
   reconciled:z.boolean(),attempt,elapsedMs,usage:usage.optional(),patch:digest,stages:z.array(z.string()),at:z.iso.datetime()});
 const done = z.strictObject({key:digest,attempt,elapsedMs,usage:usage.optional(),status:z.literal('accepted'),replacement:z.string().max(2048),patch:digest});
 const reserved = z.strictObject({key:digest,attempt,start:z.number().int().positive()});
@@ -29,6 +30,7 @@ export async function authenticate(get:Get, pr:number, run:string, engine:typeof
   if (hash(raw) !== seal.report) throw Error('Report mismatch');
   const saved = report.parse(JSON.parse(raw));
   const {mode,worker} = saved;
+  if (mode==='cerebras' && (worker!==provenance || saved.attempt!==1)) throw Error('Invalid direct worker');
   const implementation = implementationId();
   if (saved.implementation !== implementation || saved.id.number !== pr) throw Error('Obsolete repair');
   const id = await identity(get,pr);
@@ -45,10 +47,11 @@ export async function authenticate(get:Get, pr:number, run:string, engine:typeof
   const result = done.parse(JSON.parse(receipt));
   if (hash(receipt) !== seal.completion || [reservation,result].some(r=>r.key !== key || r.attempt !== saved.attempt))
     throw Error('Attempt mismatch');
+  if (result.elapsedMs!==saved.elapsedMs || !isDeepStrictEqual(result.usage,saved.usage)) throw Error('Worker metadata mismatch');
   const patch = validate(json({path:target,replacement:result.replacement}),inputs.sources[target]);
   if (hash(patch.diff) !== saved.patch || saved.patch !== result.patch || privateRead(`${path}/proposal.diff`,8192) !== patch.diff)
     throw Error('Patch mismatch');
   const fingerprint = hash(json({parent:id.head,path:target,replacement:patch.replacement}));
-  return {id,inputs,key,mode,fingerprint,patch,attempt:saved.attempt,created:saved.at};
+  return {id,inputs,key,mode,worker,elapsedMs:result.elapsedMs,usage:result.usage,reconciled:saved.reconciled,fingerprint,patch,attempt:saved.attempt,created:saved.at};
 }
 export type Proposal = Awaited<ReturnType<typeof authenticate>>;

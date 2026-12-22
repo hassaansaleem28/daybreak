@@ -1,6 +1,11 @@
 import './privacy.ts';
 import { time } from './brief-evidence.ts';
-import { readdirSync } from 'node:fs';
+import { z } from 'zod';
+import { cerebras, model } from './cerebras.ts';
+import { scope, type Scope } from './consent.ts';
+import { repair } from './repair.ts';
+import type { Worker } from './repair-worker.ts';
+import { existsSync, readdirSync } from 'node:fs';
 import { basename } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { branchTip, github, list, repo, selected, sha, type Get, type Pull } from './github-api.ts';
@@ -51,19 +56,42 @@ export function findProposal(p:Pull,tip:string):Request|undefined {
   for (const name of names) {
     try {
       const r = JSON.parse(privateRead(`runs/${name}/report.json`,512*1024));
-      if (r.mode!=='tirion' || !r.link || r.id.repo!==repo || r.id.number!==p.number || r.id.base!==p.base ||
+      if (!['tirion','cerebras'].includes(r.mode) || !r.link || r.id.repo!==repo || r.id.number!==p.number || r.id.base!==p.base ||
           r.id.head!==p.head || r.id.tip!==tip || r.id.baseRef!=='main') continue;
       const observed = Date.parse(time.parse(r.last.at));
       if (observed>now || observed<=latest) continue;
       const run = runId.parse(r.repair);
-      if (JSON.parse(privateRead(`runs/${run}/report.json`)).mode!=='tirion') continue;
+      if (JSON.parse(privateRead(`runs/${run}/report.json`)).mode!==r.mode) continue;
       request = {pr:p.number,run,revision:r.published===null ? undefined : sha.parse(r.published)};
       latest = observed;
     } catch { /* Ignore unsafe or incomplete historical snapshots. */ }
   }
   return request;
 }
-async function investigate(s:Store,p:Pull,fresh:()=>Get) {
+type Direct = {expected?:Scope;worker?:Worker;signal?:AbortSignal;services?:Parameters<typeof verify>[2]};
+const budget = z.strictObject({version:z.literal(1),key:z.string().regex(/^[0-9a-f]{64}$/),pr:z.int().positive()});
+
+// A budget is a recovery pointer only. Neither it nor a manifest grants permission.
+async function nomination(s:Store,p:Pull,tip:string,fresh:()=>Get,d:Direct) {
+  const path = `.daybreak/${s.report.id}.budget`;
+  const prior = existsSync(path) ? budget.parse(JSON.parse(privateRead(path,1024))) : undefined;
+  if ((prior?.pr ?? d.expected?.number)!==p.number) return findProposal(p,tip);
+  const detail = {pr:p.number,input:p.head};
+  const expected = d.expected ?? scope.parse({repo,number:p.number,base:p.base,tip,head:p.head,baseRef:'main',model,limit:1});
+  if (expected.head!==p.head || expected.base!==p.base || expected.tip!==tip) {
+    s.emit('cerebras','changed',detail);
+    return;
+  }
+  const worker = prior ? cerebras(fetch,{}) : d.worker ?? cerebras();
+  if (worker.mode!=='cerebras') throw Error('Invalid shift provider');
+  const r = await repair(fresh(),{pr:p.number,preserve:true,dispatch:true,second:false,expected,
+    shift:s.report.id,recoveryKey:prior?.key,signal:d.signal},worker,d.services?.engine);
+  const verified = r.status==='verified within scope';
+  s.emit('cerebras',verified ? r.reconciled?'reused':'measured' : r.outcome,
+    {...detail,attempt:r.reserved ? 1 : undefined,workerMs:r.workerMs});
+  if (verified) return {pr:p.number,run:basename(r.out)};
+}
+async function investigate(s:Store,p:Pull,fresh:()=>Get,d:Direct) {
   const {emit,report} = s;
   const pr = p.number;
   const live = report.mode==='live';
@@ -79,11 +107,11 @@ async function investigate(s:Store,p:Pull,fresh:()=>Get) {
   report.reviews.push(ref);
   const decision = result.report.decision;
   emit('review',decision==='BLOCKED'||decision==='READY FOR REVIEW'||decision==='HUMAN REVIEW' ? decision : 'INCOMPLETE',detail);
-  const request = live && report.tip && findProposal(p,report.tip);
+  const request = live && report.tip && await nomination(s,p,report.tip,fresh,d);
   if (request) {
     try {
-      const v = await verify(fresh(),request);
-      if (v.report.mode!=='tirion'|| !v.report.link || v.report.id.head!==p.head || v.report.id.base!==p.base || v.report.id.tip!==report.tip) throw Error('Stale');
+      const v = await verify(fresh(),request,d.services);
+      if (v.report.mode==='fixture'|| !v.report.link || v.report.id.head!==p.head || v.report.id.base!==p.base || v.report.id.tip!==report.tip) throw Error('Stale');
       report.verifications.push(basename(v.out));
       emit('verification','linked',{...detail,ref:basename(v.out)});
     } catch { emit('verification','rejected',detail); return false; }
@@ -91,7 +119,7 @@ async function investigate(s:Store,p:Pull,fresh:()=>Get) {
   return true;
 }
 
-export async function poll(s:Store,factory:()=>Get) {
+export async function poll(s:Store,factory:()=>Get,d:Direct={}) {
   const {report,emit} = s;
   const cycle = s.next();
   const key = `${report.id}:${cycle}`;
@@ -121,13 +149,16 @@ export async function poll(s:Store,factory:()=>Get) {
       report.tip = await branchTip(fresh(),'main').catch(()=>null);
       if (!report.tip) { degraded = true; emit('main','unavailable'); return; }
       if (previous && previous!==report.tip) emit('main','changed',{input:report.tip});
-      if (report.mode==='live') report.main = process.env.DAYBREAK_SONAR_TOKEN?.trim() ? (await sonar(report.tip,'main')).status : 'missing token';
+      if (report.mode==='live') {
+        if (d.services) report.main = (await d.services.sonar(report.tip,'main')).status;
+        else report.main = process.env.DAYBREAK_SONAR_TOKEN?.trim() ? (await sonar(report.tip,'main')).status : 'missing token';
+      }
       emit('main',report.main,{input:report.tip});
     },
     async investigate() {
       for (const p of items) {
         if (limited) break;
-        try { if (!await investigate(s,p,fresh)) degraded = true; }
+        try { if (!await investigate(s,p,fresh,d)) degraded = true; }
         catch { degraded = true; emit('review','failed',{pr:p.number,input:p.head}); }
       }
     },
@@ -168,7 +199,8 @@ export async function poll(s:Store,factory:()=>Get) {
 export function delay(interval:number,failures:number) {
   return Math.min(60*60_000,interval * 2**Math.min(failures,5));
 }
-export async function runShift(request:Plan|string,signal:AbortSignal) {
+export async function runShift(request:Plan|string,signal:AbortSignal,expected?:Scope) {
+  if (expected && (typeof request==='string' || request.mode!=='live')) throw Error('No dispatch on resume or rehearsal');
   const release = lockShift();
   try {
     const s = openShift(request);
@@ -181,7 +213,7 @@ export async function runShift(request:Plan|string,signal:AbortSignal) {
     try {
       for (let i=0; !signal.aborted; i++) {
         if (i>0 && !demo && performance.now()>=deadline) break;
-        const result = await poll(s,demo?rehearsal:github);
+        const result = await poll(s,demo?rehearsal:github,{expected,signal});
         failed = result.failed;
         console.log(`${report.updated} · ${report.reviews.length} current reviews · main ${report.main}`);
         if (signal.aborted || (demo ? i===1 : plan.durationMs===0)) break;

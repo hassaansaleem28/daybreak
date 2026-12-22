@@ -6,10 +6,15 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { dashboard, options } from '../src/dashboard.ts';
+import { dashboard, demoEnv, options } from '../src/dashboard.ts';
 
 const selected = `shift-${randomUUID()}`;
 const snapshot = `verify-${randomUUID()}`;
+
+test('offline dashboard subprocess receives only the path, home and cache',()=>{
+  const safe = {PATH:'/bin',HOME:'/tmp',npm_config_cache:'/cache'};
+  assert.deepEqual(demoEnv({...safe,DAYBREAK_CEREBRAS_KEY:'dummy',DAYBREAK_SONAR_TOKEN:'dummy',NODE_OPTIONS:'--inspect'}),safe);
+});
 
 test('dashboard CLI requires one typed source and a valid port',()=>{
   assert.deepEqual(options(['--demo']),{selected:undefined,port:4173});
