@@ -118,3 +118,16 @@ This is a 6 h 15 min **foreground** window, not a command run during development
 Inspect `runs/shift-<uuid>/`: `manifest.json` (immutable plan), `checkpoint.json` (measured progress), `omega.json` (latest workflow checkpoint), `events-000000.jsonl` and subsequent segments (append-only UTC events; a resume leaves the previous tail untouched), `report.json` and `report.md` (current private handoff). Retain every segment. Real idle waits count toward continuous operation, not as investigations. Monotonic samples reconcile against wall time. Backward jumps, divergence over two seconds, samples delayed over a minute and process restarts break continuity. Unobserved downtime is not credited. Investigate gaps and errors; never add rehearsals or resumed streaks to claim six hours. Neither elapsed time nor a successful exit certifies qualification.
 
 Follow the [event](https://www.wemakedevs.org/hackathons/nightshift) and [rules](https://www.wemakedevs.org/hackathons/nightshift/rules). Record the genuine restart separately. Leave the repository private pending the owner's publication decision. A new main revision requires its own unchanged Cloud gate. The submission video must be at most three minutes and include Tirion, the agents and a real interruption. Submit feedback and the approved open-source repository by Dec 23, 2026, 11:59 PM IST (11:29 PM Pakistan time).
+
+### Opt in to Groq
+
+The repair preview prints two alternative commands. Choose only one. For Groq,
+inject DAYBREAK_GROQ_KEY through a secret manager, set DAYBREAK_GROQ_MODEL to
+`openai/gpt-oss-120b` and DAYBREAK_ALLOW_GROQ to `yes` only for that process.
+Use the exact `--run-groq` command from the preview after checking the revisions,
+the explicit batch quantity policy and the cost on your account. The request
+contains a fixed synthetic truth table. No repository content goes to Groq.
+The reply selects predicates. Daybreak constructs and verifies the change locally.
+All live providers share the same first-attempt reservation for each PR head.
+There is no automatic fallback. Resume can reuse evidence but cannot authorize a
+new request. A verified proposal still requires human review.

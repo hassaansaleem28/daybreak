@@ -2,13 +2,13 @@ import './privacy.ts';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { github, number, repo } from './github-api.ts';
-import { body, cerebras } from './cerebras.ts';
+import { body, cerebras, groq, groqBody, groqModel } from './cerebras.ts';
 import { flags, parseScope } from './consent.ts';
 import { repair, type Options } from './repair.ts';
 import { tirion } from './repair-worker.ts';
 
 export function repairOptions(args:string[]):Options {
-  if (args[0]==='--repo' && args[1]===repo && args.includes('--run-cerebras')) {
+  if (args[0]==='--repo' && args[1]===repo && (args.includes('--run-cerebras') || args.includes('--run-groq'))) {
     const expected = parseScope(args.slice(2));
     return {pr:expected.number,preserve:true,dispatch:true,second:false,expected};
   }
@@ -25,17 +25,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const args = process.argv.slice(2);
     if (args.length===1 && args[0]==='--public-task') console.log(body);
+    else if (args.length===1 && args[0]==='--public-task-groq') console.log(groqBody);
     else {
       const options = repairOptions(args);
       const preview = !options.dispatch && options.preserve;
-      const worker = options.expected ? cerebras() : preview ? cerebras(fetch,{}) : tirion();
+      const worker = options.expected ? (options.expected.model===groqModel ? groq() : cerebras()) : preview ? cerebras(fetch,{}) : tirion();
       const result = await repair(github(),options,worker);
       console.log(`${result.status}: ${result.reason} · ${result.out}/report.md`);
       if (preview) {
         console.log(`Direct Cerebras · preserve-explicit-batch-quantity · at most one request\n${body}`);
         const id = result.id;
         if (id) console.log(`PR ${id.number} head ${id.head} base ${id.base} main ${id.baseRef==='main'?id.tip:'unknown'}`);
-        if (id && result.status==='preview') console.log(`npm run shift -- watch --repo ${repo} --duration-minutes 375 --interval-minutes 10 ${flags(id)}`);
+        console.log(`Direct Groq · same policy and shared request limit\n${groqBody}`);
+        if (id && result.status==='preview') for (const selected of [undefined,groqModel] as const) console.log(`npm run shift -- watch --repo ${repo} --duration-minutes 375 --interval-minutes 10 ${flags(id,selected)}`);
       }
     }
   } catch {

@@ -72,6 +72,12 @@ function overview() {
   $('#summary').textContent=[snapshot()?'Saved snapshot':`${duration(view.elapsedMs)} measured`,`${view.items.length} comparison${view.items.length===1?'':'s'}`].join(' · ');
   const poll=view.events.findLast(e=>e.stage==='discovery' && e.outcome!=='backoff');
   const notes=[];
+  const last=view.events.at(-1);
+  if(view.status==='running' && last) {
+    const age=Math.max(0,Math.floor((Date.now()-Date.parse(view.updated))/1000));
+    const pr=last.pr ? ' · PR #'+last.pr : '';
+    notes.push(`Poll ${last.cycle}${pr} · ${stages[last.stage]} · ${last.outcome} · updated ${age}s ago.`);
+  }
   if(poll?.outcome==='truncated') notes.push('Partial poll · Up to three PRs rotate into each poll. Others may be waiting.');
   else if(poll?.outcome==='failed') notes.push('Discovery failed. Check activity before acting.');
   else if(view.partial) notes.push('Partial evidence · See activity for missing observations.');
@@ -217,7 +223,7 @@ function signals(p) {
   for(const [name,value] of [['Merge base',p.mergeBase],['PR base',p.base],['Input',p.ref],['Observed UTC',p.at],['Run',view.id]]) details.append(el('small',name),el('code',value??'Unknown'));
   story.append(details);
 }
-const stages={shift:'Shift runner',discovery:'Discovery',selection:'PR selection',impact:'Impact analyst',contracts:'Contract replay',checks:'Check refresh',review:'Review agent',handoff:'Evidence handoff',verification:'Verification',idle:'Scheduler',clock:'Continuity',main:'Project main',cerebras:'Direct Cerebras'};
+const stages={shift:'Shift runner',discovery:'Discovery',selection:'PR selection',impact:'Impact analyst',contracts:'Contract replay',checks:'Check refresh',review:'Review agent',handoff:'Evidence handoff',verification:'Verification',idle:'Scheduler',clock:'Continuity',main:'Project main',cerebras:'Direct Cerebras',groq:'Direct Groq'};
 function result(e) {
   if(e.workerSummary) return worker(e.workerSummary);
   if(snapshot() && e.stage==='verification') return view.items[0].proposal;
@@ -280,7 +286,7 @@ function trail() {
   const review=view.items.find(p=>p.number===item.number && p.ref.startsWith('gh-'));
   const source=review && view.events.findLast(e=>e.stage==='review' && e.ref===review.ref);
   if(!source) {root.hidden=true;return;}
-  const steps=['impact','contracts','checks','review','cerebras','verification','handoff'];
+  const steps=['impact','contracts','checks','review','cerebras','groq','verification','handoff'];
   const records=view.events.filter(e=>e.cycle===source.cycle && e.pr===item.number && steps.includes(e.stage));
   for(const e of records) {
     const b=action('',()=>handoff(e));

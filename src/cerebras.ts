@@ -20,15 +20,19 @@ empty record | 7 | no
 record with F undefined | 7 | no
 record with F numeric | same number | yes
 Return the ordered predicate names as guard.`;
-export const body = JSON.stringify({
+function requestBody(selected:string) { return JSON.stringify({
   // Chat Completions documents no `n` option; require exactly one choice below.
-  model,messages:[{role:'user',content:task}],stream:false,max_completion_tokens:1000,
-  reasoning_effort:'low',reasoning_format:'hidden',
+  model:selected,messages:[{role:'user',content:task}],stream:false,max_completion_tokens:1000,
+  reasoning_effort:'low',...(selected===model ? {reasoning_format:'hidden'} : {include_reasoning:false}),
   response_format:{type:'json_schema',json_schema:{name:'guard_plan',strict:true,
     schema:{type:'object',additionalProperties:false,required:['guard'],properties:{
       guard:{type:'array',items:{type:'string',enum:symbols.options}},
     }}}},
-});
+}); }
+export const body = requestBody(model);
+export const groqModel = 'openai/gpt-oss-120b';
+export const groqBody = requestBody(groqModel);
+export const groqProvenance = `groq/${groqModel}/guard-v1@${createHash('sha256').update(groqBody).digest('hex')}`;
 export const provenance = `cerebras/${model}/guard-v1@${createHash('sha256').update(body).digest('hex')}`;
 export const failure = z.enum(['denied','payment required','quota','timeout','unavailable','rejected','uncertain']);
 export class CerebrasError extends Error {
@@ -66,8 +70,9 @@ function uniqueJson(raw:string):unknown {
   if (members) throw new CerebrasError('rejected');
   return result;
 }
-function assemble(raw:string,original:string):Answer {
-  const {choices,usage:u} = envelope.parse(uniqueJson(raw));
+const groqEnvelope = envelope.extend({model:z.literal(groqModel),x_groq:z.unknown().optional(),usage_breakdown:z.unknown().optional()});
+function assemble(raw:string,original:string,isGroq:boolean):Answer {
+  const {choices,usage:u} = (isGroq ? groqEnvelope : envelope).parse(uniqueJson(raw));
   const {guard} = z.strictObject({guard:z.array(symbols).length(4)}).parse(uniqueJson(choices[0].message.content));
   const replacement = original.replace('    return parsed.success && parsed.data.quantity !== undefined;',
     `    return parsed.success && ${guard.map(name=>terms[name]).join(' && ')};`);
@@ -76,8 +81,8 @@ function assemble(raw:string,original:string):Answer {
   return u ? {text,usage:{input_tokens:u.prompt_tokens,output_tokens:u.completion_tokens,total_tokens:u.total_tokens}} : {text};
 }
 
-async function receive(response:Response,signal:AbortSignal) {
-  if (response.redirected || (response.url && response.url !== endpoint)) throw new CerebrasError('rejected');
+async function receive(response:Response,signal:AbortSignal,url:string) {
+  if (response.redirected || (response.url && response.url !== url)) throw new CerebrasError('rejected');
   const status = response.status;
   if (status === 401 || status === 403) throw new CerebrasError('denied');
   if (status === 402) throw new CerebrasError('payment required');
@@ -101,20 +106,31 @@ async function receive(response:Response,signal:AbortSignal) {
 }
 
 export function cerebras(transport:typeof fetch = fetch, env:NodeJS.ProcessEnv = process.env):Worker {
-  const key = env.DAYBREAK_CEREBRAS_KEY;
-  const authorized = () => env.DAYBREAK_ALLOW_CEREBRAS === 'yes' && env.DAYBREAK_CEREBRAS_MODEL === model &&
-    !!key && key === env.DAYBREAK_CEREBRAS_KEY && /^[A-Za-z0-9_-]{1,256}$/.test(key) && Buffer.byteLength(body) <= 4096;
-  return {mode:'cerebras',provenance,ready:async()=>authorized(),async run(original) {
+  return directWorker('cerebras',transport,env);
+}
+export function groq(transport:typeof fetch = fetch, env:NodeJS.ProcessEnv = process.env):Worker {
+  return directWorker('groq',transport,env);
+}
+function directWorker(mode:'groq'|'cerebras',transport:typeof fetch,env:NodeJS.ProcessEnv):Worker {
+  const isGroq = mode==='groq';
+  const url = isGroq ? 'https://api.groq.com/openai/v1/chat/completions' : endpoint;
+  const payload = isGroq ? groqBody : body;
+  const name = mode.toUpperCase();
+  const keyName = `DAYBREAK_${name}_KEY`;
+  const key = env[keyName];
+  const authorized = () => env[`DAYBREAK_ALLOW_${name}`] === 'yes' && env[`DAYBREAK_${name}_MODEL`] === (isGroq ? groqModel : model) &&
+    !!key && key === env[keyName] && /^[A-Za-z0-9_-]{1,256}$/.test(key) && Buffer.byteLength(payload) <= 4096;
+  return {mode,provenance:isGroq ? groqProvenance : provenance,ready:async()=>authorized(),async run(original) {
     if (!authorized() || !key) throw new CerebrasError('denied');
     const controller = new AbortController();
     const {signal} = controller;
     const timer = setTimeout(()=>controller.abort(),45000);
     try {
       const deadline = new Promise<never>((_,reject)=>signal.addEventListener('abort',()=>reject(new CerebrasError('timeout')),{once:true}));
-      const request = transport(endpoint,{method:'POST',redirect:'error',signal,credentials:'omit',
-        headers:{'content-type':'application/json',authorization:`Bearer ${key}`},body}).then(response=>receive(response,signal));
+      const request = transport(url,{method:'POST',redirect:'error',signal,credentials:'omit',
+        headers:{'content-type':'application/json',authorization:`Bearer ${key}`},body:payload}).then(response=>receive(response,signal,url));
       const raw = await Promise.race([request,deadline]);
-      try { return assemble(raw,original); }
+      try { return assemble(raw,original,isGroq); }
       catch { throw new CerebrasError('rejected'); }
     } catch (error) {
       if (signal.aborted || (error instanceof DOMException && error.name === 'TimeoutError')) throw new CerebrasError('timeout');

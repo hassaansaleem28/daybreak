@@ -14,7 +14,7 @@ const evidence = z.string().regex(/^(gh|verify)-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f
 const natural = z.int().nonnegative();
 const event = z.strictObject({at:z.iso.datetime(),cycle:natural,
   elapsedMs:natural.optional(),attempt:z.literal(1).optional(),workerMs:natural.optional(),
-  stage:z.enum(['cerebras','shift','discovery','main','selection','impact','contracts','checks','review','handoff','verification','idle','clock']),
+  stage:z.enum(['cerebras','groq','shift','discovery','main','selection','impact','contracts','checks','review','handoff','verification','idle','clock']),
   outcome:z.enum(['quota','payment required','denied','timeout','uncertain','missing consent','started','resumed','recovered','complete','stopped','failed','refreshed','empty','truncated','unavailable','changed','reused','measured','linked','rejected','backoff','gap','waiting','passed','unknown','missing token','BLOCKED','INCOMPLETE','HUMAN REVIEW','READY FOR REVIEW']),
   pr:z.int().positive().optional(),ref:evidence.optional(),input:sha.optional()});
 export type ShiftEvent = z.infer<typeof event>;
@@ -77,16 +77,37 @@ export function openShift(request:Plan|string) {
   const report:ShiftReport = {...base,...prior,status:'running',mode:plan.mode,updated:now(),tip:null,main:'unknown',reviews:[],verifications:[],events};
   let cycle = events.at(-1)?.cycle ?? 0;
   const log = `${dir}/${segment(index)}`;
+  let polling = false;
+  function publishProgress() {
+    // The journal owns recovery. Only the final handoff may publish decisions.
+    if (!polling) return;
+    const snapshot = {...report,updated:now(),reviews:[],verifications:[]};
+    atomic(`${dir}/report.json`,json(snapshot));
+  }
+  function heartbeat() {
+    sample();
+    publishProgress();
+  }
   function emit(stage:ShiftEvent['stage'],outcome:ShiftEvent['outcome'],detail:Pick<ShiftEvent,'pr'|'input'|'ref'|'attempt'|'workerMs'>={}) {
     if (stage!=='clock') sample();
     const row = event.parse({at:now(),elapsedMs:report.elapsedMs,cycle,stage,outcome,...detail});
     appendFileSync(log,JSON.stringify(row)+'\n',{mode:0o600,flush:true});
     events.push(row);
+    if (stage!=='clock') publishProgress();
   }
   function sample() {
     const {gap,...time} = clock();
     Object.assign(report,time);
     if (gap) emit('clock','gap');
+  }
+  function finishPoll(success:boolean) {
+    polling = false;
+    if (!success) {
+      report.reviews = [];
+      report.verifications = [];
+      report.tip = null;
+      report.main = 'unknown';
+    }
   }
   function save() {
     sample();
@@ -99,6 +120,6 @@ export function openShift(request:Plan|string) {
   emit('shift',resume?'resumed':'started');
   if (torn) emit('shift','recovered');
   save();
-  return {dir,report,plan,emit,sample,save,next:()=>++cycle};
+  return {dir,report,plan,emit,sample,heartbeat,finishPoll,save,next:()=>{ polling=true; return ++cycle; }};
 }
 export type Store = ReturnType<typeof openShift>;

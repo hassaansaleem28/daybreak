@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { provider } from './dashboard/worker.ts';
+import { label as providerLabel } from './dashboard/worker.ts';
 import { number, repo, sha } from './github-api.ts';
 import { reference, report, reviewItem, snapshot, time } from './brief-evidence.ts';
 
@@ -8,16 +8,16 @@ const outcome = z.enum(['started','resumed','recovered','complete','stopped','fa
   'measured','linked','rejected','backoff','gap','waiting','passed','unknown','missing token','BLOCKED','INCOMPLETE','HUMAN REVIEW','READY FOR REVIEW']);
 const timing = {at:time,elapsedMs:z.int().nonnegative().optional(),cycle:z.int().nonnegative()};
 const results = {
-  'payment required':'payment required (HTTP 402) · check Cerebras trial credits',quota:'quota failure',denied:'access denied',timeout:'timeout — delivery uncertain',unavailable:'unavailable',
+  'payment required':'payment required (HTTP 402) · check provider credits',quota:'quota failure',denied:'access denied',timeout:'timeout — delivery uncertain',unavailable:'unavailable',
   rejected:'request or proposal rejected',uncertain:'uncertain delivery',measured:'new receipt · locally verified',
   reused:'reused receipt · locally verified',changed:'revision changed','missing consent':'missing consent',
 };
-const workerEvent = z.object({...timing,stage:z.literal('cerebras'),outcome:z.enum(resultsKeys()),pr:number,input:sha,
+const workerEvent = z.object({...timing,stage:z.enum(['cerebras','groq']),outcome:z.enum(resultsKeys()),pr:number,input:sha,
   ref:z.never().optional(),attempt:z.literal(1).optional(),workerMs:z.int().nonnegative().optional()});
 function resultsKeys() { return Object.keys(results) as (keyof typeof results)[]; }
 function describe(e:z.infer<typeof workerEvent>) {
   const action = e.outcome==='measured' || e.outcome==='reused' ? 'Check independent verification before acting.' : 'Inspect evidence; do not retry automatically.';
-  return `${provider} · ${results[e.outcome]} · ${e.attempt?'attempt 1':'no attempt recorded'} · generation ${e.workerMs===undefined?'unknown':e.workerMs+' ms'}. ${action}`;
+  return `${providerLabel(e.stage)} · ${results[e.outcome]} · ${e.attempt?'attempt 1':'no attempt recorded'} · generation ${e.workerMs===undefined?'unknown':e.workerMs+' ms'}. ${action}`;
 }
 const event = z.union([workerEvent,z.object({...timing,stage,outcome,pr:number.optional(),ref:reference.optional(),input:sha.optional()})]);
 const shift = z.object({version:z.literal(1),id:reference,repo:z.literal(repo),mode:z.enum(['live','rehearsal','fixture']),
@@ -49,9 +49,9 @@ function shiftView(raw:unknown):View {
   const {reviews,verifications,...data} = shift.parse(raw);
   if (!data.id.startsWith('shift-')) throw Error('Invalid shift');
   const items:Item[] = [];
-  const latest = data.events.findLast(e=>e.stage==='cerebras');
+  const latest = data.events.findLast((e):e is z.infer<typeof workerEvent>=>e.stage==='cerebras'||e.stage==='groq');
   if (latest && data.mode!=='live') throw Error('Unexpected live worker');
-  let workerSummary = data.mode==='live'?'No Cerebras attempt recorded in this shift.':'Synthetic fixture · no live AI';
+  let workerSummary = data.mode==='live'?'No direct AI attempt recorded in this shift.':'Synthetic fixture · no live AI';
   let partial = data.events.some(e=>['failed','unavailable','truncated','changed','rejected','quota','payment required','denied','timeout','uncertain','missing consent'].includes(e.outcome));
   for (const ref of reviews) {
     try {
@@ -69,7 +69,7 @@ function shiftView(raw:unknown):View {
         original.base!==item.base || original.head!==item.head || original.tip!==item.tip || original.mergeBase!==item.mergeBase)
         throw Error('Unrelated verification');
       const linked = data.events.findLast(e=>e.stage==='verification' && e.ref===ref && e.outcome==='linked');
-      if (linked && data.mode==='live' && !data.events.some(e=>e.stage==='cerebras' && e.cycle===linked.cycle && e.pr===item.number && e.input===item.head && ['measured','reused'].includes(e.outcome)))
+      if (linked && data.mode==='live' && !data.events.some(e=>(e.stage==='cerebras'||e.stage==='groq') && e.cycle===linked.cycle && e.pr===item.number && e.input===item.head && ['measured','reused'].includes(e.outcome)))
         item.workerSummary = `Echo · prior proposal rechecked, no new generation · ${item.workerSummary}`;
       items.push(item); // Do not merge the two harnesses or their denominators.
     } catch { partial = true; }
@@ -80,7 +80,7 @@ function shiftView(raw:unknown):View {
     workerSummary = `${label} · PR #${latest.pr} · ${latest.at} · ${describe(latest)}`;
   }
   items.sort((a,b)=>Number(b.regression)-Number(a.regression));
-  const events = data.events.map(e=>e.stage==='cerebras'?{...e,workerSummary:describe(e)}:e);
+  const events = data.events.map(e=>(e.stage==='cerebras'||e.stage==='groq')?{...e,workerSummary:describe(e)}:e);
   return {...data,events,workerSummary,items,partial,earlier:earlierReviews(data.events,items)};
 }
 export function loadView(id:string):View {
@@ -120,7 +120,7 @@ export function markdown(v:View) {
   if (v.earlier.length) lines.push('','## Earlier reviews · refresh before acting');
   for (const e of v.earlier) lines.push(`- PR #${e.pr} · ${e.outcome} · ${e.at} · ${e.input ?? 'unknown'} · ${e.ref}`);
   lines.push('','No approval or merge. Review scoped evidence and current main separately.','','## Activity (UTC)');
-  for (const e of v.events) lines.push(`- ${e.at}${e.elapsedMs===undefined?'':' · +'+e.elapsedMs+' ms'} · cycle ${e.cycle} · ${e.stage==='cerebras'?describe(e):e.stage+' '+e.outcome}${e.pr?' · #'+e.pr:''} ${e.input ?? ''} ${e.ref ?? ''}`.trimEnd());
+  for (const e of v.events) lines.push(`- ${e.at}${e.elapsedMs===undefined?'':' · +'+e.elapsedMs+' ms'} · cycle ${e.cycle} · ${(e.stage==='cerebras'||e.stage==='groq')?describe(e):e.stage+' '+e.outcome}${e.pr?' · #'+e.pr:''} ${e.input ?? ''} ${e.ref ?? ''}`.trimEnd());
   return lines.join('\n')+'\n';
 }
 export function renderShift(raw:unknown) { return markdown(shiftView(raw)); }

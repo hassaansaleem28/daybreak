@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { repo, type Get } from './github-api.ts';
-import { CerebrasError, failure, provenance } from './cerebras.ts';
+import { CerebrasError, failure, provenance, groqProvenance, groqModel } from './cerebras.ts';
 import { scope, type Scope } from './consent.ts';
 import { collectChecks } from './checks.ts';
 import { image } from './isolation.ts';
@@ -63,7 +63,9 @@ export async function repair(get:Get, options:Options, worker:Worker, engine = r
   let receipt:Receipt | undefined, diff:string | undefined, mergeBase:string | undefined;
   let stale = false, reserved = false;
   let outcome:z.infer<typeof failure>|'uncertain'|'missing consent'|'changed' = 'unavailable';
-  const direct = worker.mode==='cerebras';
+  const isGroq = worker.mode==='groq';
+  const provider = isGroq?'Groq':'Cerebras';
+  const direct = worker.mode==='cerebras' || isGroq;
   let status = 'unavailable', reason = 'Open bot identity, branch, trusted inputs, exact dependency delta, build, cache or isolated evidence unavailable';
   let eligible = false, reconciled = false;
   const stages:string[] = [];
@@ -80,10 +82,10 @@ export async function repair(get:Get, options:Options, worker:Worker, engine = r
       try {
         id = await identity(get,options.pr);
         if (direct) {
-          if (worker.provenance!==provenance || options.second || id.baseRef!=='main') return stop('unavailable','Invalid provider or branch');
+          if (worker.provenance!==(isGroq?groqProvenance:provenance) || options.second || id.baseRef!=='main') return stop('unavailable','Invalid provider or branch');
           if (options.dispatch) {
             const {model,limit,...expected} = scope.parse(options.expected);
-            if (!isDeepStrictEqual(id,expected)) {
+            if ((model===groqModel)!==isGroq || !isDeepStrictEqual(id,expected)) {
               outcome = 'changed';
               return stop('unavailable','Approved revision changed');
             }
@@ -149,7 +151,7 @@ export async function repair(get:Get, options:Options, worker:Worker, engine = r
         if (options.signal?.aborted) return stop('unavailable','Stopped before dispatch');
         if (options.shift) {
           if (!/^shift-[a-f0-9-]{36}$/.test(options.shift)) throw Error('Invalid shift');
-          reserve(`.daybreak/${options.shift}.budget`,{version:1,key,pr:options.pr});
+          reserve(`.daybreak/${options.shift}.budget`,{version:1,key,pr:options.pr,provider:worker.mode});
         }
         reserve(`${prefix}.reserved`,{key,attempt,start});
         reserved = true;
@@ -176,7 +178,7 @@ export async function repair(get:Get, options:Options, worker:Worker, engine = r
       if (!eligible || !receipt) return;
       if (receipt.failure) {
         outcome = receipt.failure;
-        return stop('unavailable',`Cerebras: ${receipt.failure}; inspect privately, no retry`);
+        return stop('unavailable',`${provider}: ${receipt.failure}; inspect privately, no retry`);
       }
       if (receipt.status === 'rejected') return stop('rejected',attempt === 2 ? 'Scope rejected; budget exhausted' : 'Malformed or out-of-scope replacement');
       try {
@@ -221,7 +223,7 @@ export async function repair(get:Get, options:Options, worker:Worker, engine = r
         '', '| Case | Consumer | Quantity | Expected | Baseline | Candidate | Proposal |','|---|---|---|---|---|---|---|',
         ...(rows ?? []).map(r => `| ${r.id} | ${r.service} | ${r.quantity} | ${label(r.expected)} | ${label(r.baseline)} | ${label(r.candidate)} | ${label(r.proposal)} |`),
         '',diff ? '[Local diff](proposal.diff)' : 'No current diff.',
-        direct ? `Direct Cerebras · AI-proposed guard logic, local code assembly · ${reconciled?'reused receipt':'no receipt reuse'}.` : '',
+        direct ? `Direct ${provider} · AI-proposed guard logic, local code assembly · ${reconciled?'reused receipt':'no receipt reuse'}.` : '',
         `Worker: ${worker.provenance}; attempt ${reserved ? attempt : 'none confirmed'}; elapsed ms ${receipt?.elapsedMs ?? 'unknown'}; usage ${JSON.stringify(receipt?.usage) ?? 'unknown'}.`,
         'No merge test or readiness claim. Still required: current-main integration, full CI and independent Sonar on the exact repair.',
         options.preserve ? 'Owner: decide whether to pursue a separate reviewed change.' : 'Owner: decide whether to preserve explicit batch quantity.', ''].join('\n'));

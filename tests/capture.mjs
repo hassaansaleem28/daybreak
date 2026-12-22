@@ -101,7 +101,8 @@ function fixtures() {
 async function exercise(run) {
   const views=fixtures(), [running,empty]=views;
   const index={selected:running.id,entries:views.map(({id,updated,mode,status})=>({id,updated,mode,status}))};
-  let hold=false, release, reads=0;
+  let hold=false, reads=0;
+  const held=Promise.withResolvers();
   intercept=async ({requestId,request})=>{
     const path=new URL(request.url).pathname;
     const data=path==='/api/index'?index:views.find(v=>path==='/api/view/'+v.id);
@@ -111,7 +112,7 @@ async function exercise(run) {
     if(data && data!==index) reads++;
     if(hold && data===running) {
       hold=false;
-      release=()=>send({...running,updated:'2025-12-21T06:01:00.000Z'});
+      held.resolve(()=>send({...running,updated:'2025-12-21T06:01:00.000Z'}));
     } else await send(data);
   };
   await run('Fetch.enable',{patterns:[{urlPattern:origin+'/api/*'}]});
@@ -174,7 +175,7 @@ async function exercise(run) {
   await click('#export summary');
   hold=true;
   await evaluate('void window.tick()');
-  for(let i=0;i<60 && !release;i++) await pause(25);
+  const release=await Promise.race([held.promise,pause(1500)]);
   assert.ok(release,'Running refresh did not request the current view');
   await evaluate(`($('#shift').value='${empty.id}',$('#shift').dispatchEvent(new Event('change',{bubbles:true})))`);
   const switched=`$('#download').pathname==='/export/${empty.id}' && !$('#queue button[data-pr="2"]')`;

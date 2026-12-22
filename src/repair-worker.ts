@@ -12,7 +12,7 @@ const limit = 32768;
 const count = z.number().int().nonnegative();
 export const usage = z.object({ input_tokens:count.optional(),output_tokens:count.optional(),total_tokens:count.optional() });
 export type Answer = {text:string; usage?:z.infer<typeof usage>};
-export type Worker = { mode:'fixture'|'tirion'|'cerebras'; provenance:string; ready:()=>Promise<boolean>; run:(original:string)=>Promise<Answer> };
+export type Worker = { mode:'fixture'|'tirion'|'cerebras'|'groq'; provenance:string; ready:()=>Promise<boolean>; run:(original:string)=>Promise<Answer> };
 const shape = { type:'object',additionalProperties:false,required:['path','replacement'],
   properties:{path:{type:'string'},replacement:{type:'string'}} };
 const options = ['--prompt','-','--format','result-json','--prompt-permission-mode','fail-on-ask','--access','manual',

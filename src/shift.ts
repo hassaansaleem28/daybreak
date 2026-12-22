@@ -1,7 +1,7 @@
 import './privacy.ts';
 import { time } from './brief-evidence.ts';
 import { z } from 'zod';
-import { cerebras, model } from './cerebras.ts';
+import { cerebras, model, groq, groqModel } from './cerebras.ts';
 import { scope, type Scope } from './consent.ts';
 import { repair } from './repair.ts';
 import type { Worker } from './repair-worker.ts';
@@ -56,7 +56,7 @@ export function findProposal(p:Pull,tip:string):Request|undefined {
   for (const name of names) {
     try {
       const r = JSON.parse(privateRead(`runs/${name}/report.json`,512*1024));
-      if (!['tirion','cerebras'].includes(r.mode) || !r.link || r.id.repo!==repo || r.id.number!==p.number || r.id.base!==p.base ||
+      if (!['tirion','cerebras','groq'].includes(r.mode) || !r.link || r.id.repo!==repo || r.id.number!==p.number || r.id.base!==p.base ||
           r.id.head!==p.head || r.id.tip!==tip || r.id.baseRef!=='main') continue;
       const observed = Date.parse(time.parse(r.last.at));
       if (observed>now || observed<=latest) continue;
@@ -69,7 +69,7 @@ export function findProposal(p:Pull,tip:string):Request|undefined {
   return request;
 }
 type Direct = {expected?:Scope;worker?:Worker;signal?:AbortSignal;services?:Parameters<typeof verify>[2]};
-const budget = z.strictObject({version:z.literal(1),key:z.string().regex(/^[0-9a-f]{64}$/),pr:z.int().positive()});
+const budget = z.strictObject({version:z.literal(1),provider:z.enum(['groq','cerebras']).optional(),key:z.string().regex(/^[0-9a-f]{64}$/),pr:z.int().positive()});
 
 // A budget is a recovery pointer only. Neither it nor a manifest grants permission.
 async function nomination(s:Store,p:Pull,tip:string,fresh:()=>Get,d:Direct) {
@@ -77,17 +77,19 @@ async function nomination(s:Store,p:Pull,tip:string,fresh:()=>Get,d:Direct) {
   const prior = existsSync(path) ? budget.parse(JSON.parse(privateRead(path,1024))) : undefined;
   if ((prior?.pr ?? d.expected?.number)!==p.number) return findProposal(p,tip);
   const detail = {pr:p.number,input:p.head};
-  const expected = d.expected ?? scope.parse({repo,number:p.number,base:p.base,tip,head:p.head,baseRef:'main',model,limit:1});
+  const expected = d.expected ?? scope.parse({repo,number:p.number,base:p.base,tip,head:p.head,baseRef:'main',model:prior?.provider==='groq'?groqModel:model,limit:1});
+  const mode = expected.model===groqModel?'groq':'cerebras';
   if (expected.head!==p.head || expected.base!==p.base || expected.tip!==tip) {
-    s.emit('cerebras','changed',detail);
+    s.emit(mode,'changed',detail);
     return;
   }
-  const worker = prior ? cerebras(fetch,{}) : d.worker ?? cerebras();
-  if (worker.mode!=='cerebras') throw Error('Invalid shift provider');
+  const create = mode==='groq'?groq:cerebras;
+  const worker = prior ? create(fetch,{}) : d.worker ?? create();
+  if (worker.mode!==mode) throw Error('Invalid shift provider');
   const r = await repair(fresh(),{pr:p.number,preserve:true,dispatch:true,second:false,expected,
     shift:s.report.id,recoveryKey:prior?.key,signal:d.signal},worker,d.services?.engine);
   const verified = r.status==='verified within scope';
-  s.emit('cerebras',verified ? r.reconciled?'reused':'measured' : r.outcome,
+  s.emit(mode,verified ? r.reconciled?'reused':'measured' : r.outcome,
     {...detail,attempt:r.reserved ? 1 : undefined,workerMs:r.workerMs});
   if (verified) return {pr:p.number,run:basename(r.out)};
 }
@@ -120,11 +122,24 @@ async function investigate(s:Store,p:Pull,fresh:()=>Get,d:Direct) {
 }
 
 export async function poll(s:Store,factory:()=>Get,d:Direct={}) {
+  try {
+    const result = await investigatePoll(s,factory,d);
+    s.finishPoll(true);
+    s.save();
+    return result;
+  } catch (error) {
+    s.finishPoll(false);
+    throw error;
+  }
+}
+
+async function investigatePoll(s:Store,factory:()=>Get,d:Direct) {
   const {report,emit} = s;
   const cycle = s.next();
   const key = `${report.id}:${cycle}`;
   const previous = report.tip;
   Object.assign(report,{reviews:[],verifications:[],main:'unknown',tip:null});
+  emit('discovery','started');
   let items:Pull[] = [];
   let degraded = false, limited = false, discovered = false;
   function fresh():Get {
@@ -192,7 +207,6 @@ export async function poll(s:Store,factory:()=>Get,d:Direct={}) {
   },undefined,(point,omegaRunId)=>atomic(`${s.dir}/omega.json`,json({version:1,key,omegaRunId,point})));
   if (result.status!=='succeeded') throw Error('Shift workflow failed');
   if (limited) emit('discovery','backoff');
-  s.save();
   return {retry:limited || degraded,failed:!discovered || !report.tip || !!items.length && !report.reviews.length};
 }
 
@@ -208,12 +222,16 @@ export async function runShift(request:Plan|string,signal:AbortSignal,expected?:
     console.log(`${report.id} · ${plan.mode} · ${s.dir}/report.md`);
     const demo = plan.mode==='rehearsal';
     const deadline = performance.now() + Math.max(0,plan.durationMs-report.elapsedMs);
-    let failures = 0, failed = false;
-    const heartbeat = setInterval(s.sample,5000);
+    let failures = 0, failed = false, heartbeatFailed = false;
+    const heartbeat = setInterval(()=>{
+      try { s.heartbeat(); }
+      catch { heartbeatFailed = true; clearInterval(heartbeat); }
+    },5000);
     try {
       for (let i=0; !signal.aborted; i++) {
         if (i>0 && !demo && performance.now()>=deadline) break;
         const result = await poll(s,demo?rehearsal:github,{expected,signal});
+        if (heartbeatFailed) throw Error('Progress checkpoint failed');
         failed = result.failed;
         console.log(`${report.updated} · ${report.reviews.length} current reviews · main ${report.main}`);
         if (signal.aborted || (demo ? i===1 : plan.durationMs===0)) break;
@@ -233,7 +251,7 @@ export async function runShift(request:Plan|string,signal:AbortSignal,expected?:
       }
     } catch { failed = true; emit('shift','unavailable'); }
     finally { clearInterval(heartbeat); }
-    report.status = signal.aborted?'stopped':failed?'failed':'complete';
+    report.status = signal.aborted?'stopped':(failed || heartbeatFailed)?'failed':'complete';
     emit('shift',report.status);
     s.save();
     return report;

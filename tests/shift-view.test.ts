@@ -69,7 +69,7 @@ test('Cerebras journal keeps local success separate from independent verificatio
   const record = {version:1,id,repo,mode:'live',status:'complete',started:at,updated:at,elapsedMs:1,longestMs:1,gaps:0,tip,main:'unknown',reviews:[],verifications:[]};
   const detail = {at,cycle:1,stage:'cerebras',pr:91,input:head,raw:secret};
   const render = (outcome:string,extra={})=>renderShift({...record,events:[{...detail,outcome,...extra}]});
-  assert.match(renderShift({...record,events:[]}),/No Cerebras attempt recorded/);
+  assert.match(renderShift({...record,events:[]}),/No direct AI attempt recorded/);
   for (const outcome of ['quota','payment required','denied','timeout','unavailable','rejected','uncertain','missing consent','changed']) {
     const text = render(outcome);
     assert.ok(text.includes(outcome) && !text.includes(secret));
