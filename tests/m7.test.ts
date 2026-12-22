@@ -213,3 +213,16 @@ if (process.env.DAYBREAK_TEST_DOCKER==='yes') {
     assert.equal(calls,1);
   });
 }
+
+test('Groq preserves valid redundant predicates, rejects duplicates and unsafe raw access',async()=>{
+  const source="function synthetic(row,parsed) {\n    return parsed.success && parsed.data.quantity !== undefined;\n}";
+  const run = (guard:string[]) => groq(async()=>Response.json({model:groqModel,choices:[
+    {index:0,finish_reason:'stop',message:{role:'assistant',content:JSON.stringify({guard})}},
+  ]}),{DAYBREAK_GROQ_KEY:key,DAYBREAK_GROQ_MODEL:groqModel,DAYBREAK_ALLOW_GROQ:'yes'}).run(source);
+  const prefix = ['object','nonnull','present'];
+  const result = await run([...prefix,'defined','number','normalized']);
+  assert.match(result.text,/row.quantity !== undefined && typeof row.quantity === 'number' && parsed.data.quantity !== undefined/);
+  await assert.rejects(run([...prefix,'defined','defined']),{code:'rejected'});
+  await assert.rejects(run([...prefix,'normalized']),{code:'rejected'});
+  await assert.rejects(run(['present','object','nonnull','defined','number']),{code:'rejected'});
+});

@@ -73,7 +73,10 @@ function uniqueJson(raw:string):unknown {
 const groqEnvelope = envelope.extend({model:z.literal(groqModel),x_groq:z.unknown().optional(),usage_breakdown:z.unknown().optional()});
 function assemble(raw:string,original:string,isGroq:boolean):Answer {
   const {choices,usage:u} = (isGroq ? groqEnvelope : envelope).parse(uniqueJson(raw));
-  const {guard} = z.strictObject({guard:z.array(symbols).length(4)}).parse(uniqueJson(choices[0].message.content));
+  // Groq may include redundant defined/number/normalized predicates. Keep the
+  // exact proposal and enforce safe ordering, uniqueness and raw quantity in validate.
+  const predicates = isGroq ? z.array(symbols).min(4).max(symbols.options.length) : z.array(symbols).length(4);
+  const {guard} = z.strictObject({guard:predicates}).parse(uniqueJson(choices[0].message.content));
   const replacement = original.replace('    return parsed.success && parsed.data.quantity !== undefined;',
     `    return parsed.success && ${guard.map(name=>terms[name]).join(' && ')};`);
   const text = JSON.stringify({path:target,replacement});
