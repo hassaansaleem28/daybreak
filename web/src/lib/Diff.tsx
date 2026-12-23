@@ -2,7 +2,7 @@
 export function Diff({ diff, label }: { diff: string; label: string }) {
   const lines = diff.trimEnd().split('\n').filter(l => !l.startsWith('---') && !l.startsWith('+++') && !l.startsWith('@@'));
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-[10px] bg-[#15151d] py-3 text-[13px] leading-6 text-[#dcdce4]">
+    <section aria-label={label} className="overflow-hidden rounded-[10px] bg-[#15151d] py-3 text-[13px] leading-6 text-[#dcdce4]">
       {lines.map((line, i) => {
         const added = line.startsWith('+'), removed = line.startsWith('-');
         return (
@@ -12,6 +12,6 @@ export function Diff({ diff, label }: { diff: string; label: string }) {
           </div>
         );
       })}
-    </div>
+    </section>
   );
 }

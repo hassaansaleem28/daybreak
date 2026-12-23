@@ -7,7 +7,7 @@ import { recorded, type RecordedPoll } from './record';
 const { polls, elapsedMs } = recorded;
 const sky = ['#171a3d', '#2b2760', '#573a7c', '#9a4c81', '#dc6b6a', '#f39a62', '#f8c47c', '#f6dfae'];
 const land = ['#0d0f28', '#17163d', '#30224f', '#552d58', '#7d3d55', '#8c5150', '#95684f', '#9b7f5c'];
-const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+const channel = (hex: string, i: number) => Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
 function at(stops: string[], p: number) {
   const x = Math.min(p, 0.9999) * (stops.length - 1), i = Math.floor(x), t = x - i;
   return `rgb(${[0, 1, 2].map(c => Math.round(channel(stops[i], c) * (1 - t) + channel(stops[i + 1], c) * t)).join(' ')})`;

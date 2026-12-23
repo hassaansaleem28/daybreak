@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { clock, duration } from '../lib/format';
 import { flow, type Poll, verdictName } from '../lib/shift';
@@ -20,7 +20,7 @@ const levels = ['Not in this poll', 'Needs evidence', 'Revision moved or failed'
 const colours = ['var(--idle)', 'var(--open)', 'var(--amber)', 'var(--pass)', 'var(--ember)'] as const;
 const levelOf = (verdict?: string) => (!verdict ? 0 : verdict === 'BLOCKED' ? 4 : verdict === 'INCOMPLETE' ? 1 : verdict === 'HUMAN REVIEW' || verdict === 'READY FOR REVIEW' ? 3 : 2);
 
-function GridLabels({ polls, prs }: { polls: Poll[]; prs: number[] }) {
+function GridLabels({ polls, prs, onOpen }: { polls: Poll[]; prs: number[]; onOpen: (cycle: number) => void }) {
   const { containerRef, margin, binHeight, binWidth, gap, xScale, yScale } = useHeatmap();
   const { tooltipData } = useHeatmapInteraction();
   const [ready, setReady] = useState(false);
@@ -35,6 +35,9 @@ function GridLabels({ polls, prs }: { polls: Poll[]; prs: number[] }) {
     {polls.map((p, i) => i % every === 0 && (
       <span key={p.cycle} className="pointer-events-none absolute text-[12px] whitespace-nowrap text-muted tabular-nums" style={{ left: margin.left + xScale(i), top: margin.top + yScale(prs.length) + 6 }}>{clock(p.at)}</span>
     ))}
+    {/* The cells answer to a mouse. These answer to the keyboard, one per poll. */}
+    {polls.map((p, i) => <button key={p.cycle} type="button" onClick={() => onOpen(p.cycle)} aria-label={`Open poll ${p.cycle}, ${clock(p.at)}`} className="pointer-events-none absolute"
+      style={{ left: margin.left + xScale(i), top: margin.top, width: binWidth - gap, height: yScale(prs.length) - gap }} />)}
     {poll && pr && (
       <div className="pointer-events-none absolute z-10 w-max max-w-60 -translate-x-1/2 -translate-y-full rounded-lg bg-chart-tooltip-background px-3 py-2 text-[13px] leading-snug text-white shadow-lg"
         style={{ left: Math.min(Math.max(margin.left + xScale(tooltipData.column) + binWidth / 2, 90), containerRef.current.clientWidth - 90), top: margin.top + yScale(tooltipData.row) - 6 }}>
@@ -46,7 +49,14 @@ function GridLabels({ polls, prs }: { polls: Poll[]; prs: number[] }) {
 }
 function Clicks({ polls, onOpen, children }: { polls: Poll[]; onOpen: (cycle: number) => void; children: React.ReactNode }) {
   const { hoveredCell } = useHeatmapInteraction();
-  return <div className={hoveredCell ? 'cursor-pointer' : ''} onClick={() => hoveredCell && onOpen(polls[hoveredCell.column].cycle)}>{children}</div>;
+  const grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = grid.current;
+    const open = () => { if (hoveredCell) onOpen(polls[hoveredCell.column].cycle); };
+    el?.addEventListener('click', open);
+    return () => el?.removeEventListener('click', open);
+  }, [hoveredCell, polls, onOpen]);
+  return <div ref={grid} className={hoveredCell ? 'cursor-pointer' : ''}>{children}</div>;
 }
 export function ShiftGrid({ polls, onOpen }: { polls: Poll[]; onOpen: (cycle: number) => void }) {
   const prs = useMemo(() => [...new Set(polls.flatMap(p => [...p.verdicts.keys()]))].sort((a, b) => a - b), [polls]);
@@ -64,7 +74,7 @@ export function ShiftGrid({ polls, onOpen }: { polls: Poll[]; onOpen: (cycle: nu
             <Clicks polls={polls} onOpen={onOpen}>
               <HeatmapChart data={data} layout="fluid" gap={3} binSize={polls.length > 15 ? 0 : 36} margin={{ top: 4, right: 0, bottom: 28, left: 34 }} levelColors={colours}>
                 <HeatmapCells hideGhostCells={false} cornerRadius={5} inactiveOpacity={0.45} />
-                <GridLabels polls={polls} prs={prs} />
+                <GridLabels polls={polls} prs={prs} onOpen={onOpen} />
               </HeatmapChart>
             </Clicks>
           </div>
