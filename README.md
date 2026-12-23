@@ -20,7 +20,7 @@ The only reviewed model is [`gpt-oss-120b`](https://inference-docs.cerebras.ai/m
 
 ## The morning edition · Milestone 6
 
-Daybreak runs foreground investigations. It does not post reviews. Start with the [operator runbook](SHIFT.md), or open the fixture edition with `npm run dashboard:demo` (requires pinned Linux Docker and the cached tarballs below). Open **http://127.0.0.1:4173/**, not a public host. Select a PR in the review queue; recorded times use your local zone.
+Daybreak runs foreground investigations. It does not post reviews. Start with the [operator runbook](SHIFT.md), or open the fixture edition with `npm run dashboard:demo` (requires pinned Linux Docker and the cached tarballs below). Open **http://127.0.0.1:4173/dashboard** for the dashboard or **http://127.0.0.1:4173/** for the landing page, never a public host. Select a pull request in the sidebar, or press Ctrl+K to search; recorded times use your local zone.
 
 ```sh
 npm run shift -- preflight --repo hassaansaleem28/daybreak
@@ -30,7 +30,19 @@ npm run dashboard -- --shift "$SHIFT_ID"
 npm run dashboard -- --snapshot "$VERIFY_ID"
 ```
 
-Use the full `shift-…` or `verify-…` basename printed by the command that created it. `once` exits after one bounded poll. Dashboard requests never initiate polls, contact providers, generate proposals or change state. Open **Evidence** for changed cases and exact revisions, or **Activity** for handoffs and event details. Copy or download the sanitized brief and inspect it privately before sharing. Snapshots do not establish current readiness. Separate review and repair harnesses may have different denominators. A fixture guard remains a fixture even when the dependency inputs came from GitHub.
+Use the full `shift-…` or `verify-…` basename printed by the command that created it. `once` exits after one bounded poll. Dashboard requests never initiate polls, contact providers, generate proposals or change state. Open **Review the evidence** for changed cases and exact revisions, or **Shift activity** for handoffs and event details. Copy or download the sanitized brief and inspect it privately before sharing. Snapshots do not establish current readiness. Separate review and repair harnesses may have different denominators. A fixture guard remains a fixture even when the dependency inputs came from GitHub.
+
+### Web app
+
+`web/` holds the React source for both pages and `dashboard/app/` the committed build, so the commands above need no extra install. `src/dashboard/server.ts` serves that build from a fixed list, with a strict content security policy, around the existing read-only evidence routes. The landing page replays a sanitized copy of one recorded shift and never reads your `runs/`. To change either page:
+
+```sh
+npm --prefix web ci
+npm --prefix web run dev     # expects npm run dashboard on port 4173
+npm --prefix web run build   # rewrites dashboard/app
+```
+
+Charts are [bklit UI](https://github.com/bklit/bklit-ui) (MIT). The case list and theme switch are adapted from [Kokonut UI](https://kokonutui.com); the tilting dashboard follows an idea from [Aceternity UI](https://ui.aceternity.com). The typeface is [Geist](https://vercel.com/font) (OFL). Both pages share one saved light or dark theme. Motion is by [Anime.js](https://animejs.com) and [Motion](https://motion.dev). The previous dashboard still runs with `node src/dashboard.ts`.
 
 ## Read-only GitHub review
 

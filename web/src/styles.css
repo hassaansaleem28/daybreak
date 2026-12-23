@@ -1,0 +1,170 @@
+@import 'tailwindcss' source('.');
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* One set of tokens. Red is reserved for "blocked", yellow for the brand. */
+:root {
+  --page: #f7f7f9;
+  --panel: #ffffff;
+  --sunk: #f1f1f5;
+  --line: #e1e1e9;
+  --ink: #15151d;
+  --muted: #595967;
+  --faint: #8b8b98;
+  --action: #3a3fc4;
+  --action-ink: #ffffff;
+  --sun: #ffb83d;
+  --ember: #cf3a1b;
+  --ember-soft: #fde8e1;
+  --pass: #0f7b5f;
+  --pass-soft: #dcf2ea;
+  --open: #7d84d6;
+  --open-ink: #4a50a8;
+  --open-soft: #e9eaf8;
+  --amber: #b97f00;
+  --amber-soft: #fdf0cd;
+  --idle: #e4e4ec;
+}
+.dark {
+  --page: #0e0e13;
+  --panel: #17171f;
+  --sunk: #121218;
+  --line: #292934;
+  --ink: #f3f2ef;
+  --muted: #a5a5b2;
+  --faint: #70707e;
+  --action: #a3a8ff;
+  --action-ink: #14141c;
+  --ember: #f0623c;
+  --ember-soft: #3a1d17;
+  --pass: #4ccb9f;
+  --pass-soft: #12322a;
+  --open: #7d84d6;
+  --open-ink: #b3b8f5;
+  --open-soft: #24253f;
+  --amber: #c9920f;
+  --amber-soft: #33290f;
+  --idle: #262630;
+}
+/* Names the bklit charts read. */
+:root, .dark {
+  --background: var(--panel);
+  --foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --border: var(--line);
+  --chart-background: var(--panel);
+  --chart-foreground: var(--ink);
+  --chart-foreground-muted: var(--muted);
+  --chart-label: var(--muted);
+  --chart-line-primary: var(--action);
+  --chart-line-secondary: var(--open);
+  --chart-grid: var(--line);
+  --chart-crosshair: var(--muted);
+  --chart-1: var(--action);
+  --chart-2: var(--open);
+  --chart-3: var(--ember);
+  --chart-4: var(--amber);
+  --chart-5: var(--pass);
+  --chart-tooltip-background: #22222c;
+  --chart-tooltip-foreground: #ffffff;
+  --chart-tooltip-muted: #b4b4c0;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-idle: var(--idle);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-sun: var(--sun);
+  --color-ember: var(--ember);
+  --color-ember-soft: var(--ember-soft);
+  --color-pass: var(--pass);
+  --color-pass-soft: var(--pass-soft);
+  --color-open: var(--open);
+  --color-open-ink: var(--open-ink);
+  --color-open-soft: var(--open-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-foreground: var(--ink);
+  --color-chart-label: var(--chart-label);
+  --color-chart-tooltip-background: var(--chart-tooltip-background);
+  --color-chart-tooltip-foreground: var(--chart-tooltip-foreground);
+  --color-chart-tooltip-muted: var(--chart-tooltip-muted);
+}
+/* Kokonut components ship in zinc, emerald and rose. Retint them to match. */
+@theme {
+  --color-zinc-50: #f6f6f9;
+  --color-zinc-100: #ededf2;
+  --color-zinc-200: #e1e1e9;
+  --color-zinc-300: #bdbdca;
+  --color-zinc-400: #8b8b98;
+  --color-zinc-500: #595967;
+  --color-zinc-600: #4a4a57;
+  --color-zinc-700: #393945;
+  --color-zinc-800: #292934;
+  --color-zinc-900: #17171f;
+  --color-zinc-950: #0e0e13;
+  --color-emerald-300: #7fdcbb;
+  --color-emerald-400: #4ccb9f;
+  --color-emerald-500: #1d9a78;
+  --color-emerald-600: #12836a;
+  --color-emerald-700: #0f7b5f;
+  --color-rose-300: #ff9d80;
+  --color-rose-400: #f0623c;
+  --color-rose-500: #dc4826;
+  --color-rose-600: #cf3a1b;
+  --color-rose-700: #a92c12;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary, select { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 6px; }
+  [tabindex='-1']:focus { outline: none; }
+  code, pre { font-family: var(--font-mono); font-feature-settings: 'calt' 0; }
+  ::selection { background: var(--sun); color: #15151d; }
+}
+@layer components {
+  .wide { font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; }
+  .wide-sm { font-weight: 600; letter-spacing: -0.022em; line-height: 1.2; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  /* Landing buttons: lit from above, pressed on click. */
+  .key { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 0 22px; font-size: 15px; font-weight: 500; white-space: nowrap; transition: filter 150ms, transform 150ms; }
+  .key:hover { filter: brightness(1.12); }
+  .key:active { transform: translateY(1px) scale(0.985); }
+  .key-main { color: #fff; background: linear-gradient(#3b3b48, #15151d); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(20 20 30 / 0.4), 0 8px 20px -8px rgb(20 20 30 / 0.45); }
+  .key-quiet { color: var(--ink); background: linear-gradient(#fff, #ededf2); box-shadow: inset 0 0 0 1px rgb(20 20 30 / 0.08), 0 1px 2px rgb(20 20 30 / 0.12); }
+  .dark .key-main { color: #15151d; background: linear-gradient(#fff, #d9d8d3); box-shadow: inset 0 1px 0 #fff, 0 1px 2px #000, 0 8px 24px -8px rgb(0 0 0 / 0.8); }
+  .dark .key-main:hover { filter: brightness(0.94); }
+  .dark .key-quiet { background: linear-gradient(#34343f, #1c1c25); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px #000; }
+  .glass { background: color-mix(in srgb, var(--panel) 72%, transparent); border: 1px solid var(--line); backdrop-filter: blur(16px) saturate(1.4); }
+  .reel { animation: reel 110s linear infinite; }
+  .reel-box:hover .reel, .reel-box:focus-within .reel, .reel-box[data-still] .reel { animation-play-state: paused; }
+  .hatch { background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--panel) 55%, transparent) 3px 5px); }
+}
+
+@keyframes reel { to { transform: translateX(-50%); } }
+
+/* Theme reveal from the Kokonut switch. Kept here because the CSP blocks injected styles. */
+html[data-theme-reveal]::view-transition-old(root),
+html[data-theme-reveal]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reel { animation: none; }
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

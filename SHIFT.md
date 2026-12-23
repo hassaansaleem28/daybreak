@@ -70,7 +70,7 @@ Do not delete attempts, checkpoints or evidence. No live generation or six-hour 
 
 ## Morning edition
 
-Use the generated basename, never an absolute path. Run one server at a time or add `--port 4174`. Open the printed `http://127.0.0.1:4173/` address. Keep it on this machine; don't expose or proxy the port. Stop with Ctrl+C.
+Use the generated basename, never an absolute path. Run one server at a time or add `--port 4174`. Open the printed `http://127.0.0.1:4173/dashboard` address. Keep it on this machine; don't expose or proxy the port. Stop with Ctrl+C.
 
 ```sh
 npm run dashboard -- --shift "$SHIFT_ID"

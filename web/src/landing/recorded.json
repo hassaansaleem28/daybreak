@@ -1,0 +1,487 @@
+{
+ "started": "2026-12-23T04:40:26.000Z",
+ "elapsedMs": 22500077,
+ "gaps": 0,
+ "investigations": 84,
+ "polls": [
+  {
+   "at": 43,
+   "work": 109997,
+   "failed": false,
+   "verdicts": {
+    "2": "changed",
+    "3": "changed",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 1310125,
+   "work": 20166,
+   "failed": true,
+   "verdicts": {}
+  },
+  {
+   "at": 3730351,
+   "work": 83666,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 4414150,
+   "work": 77368,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "3": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 5091640,
+   "work": 77853,
+   "failed": false,
+   "verdicts": {
+    "2": "BLOCKED",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 5769551,
+   "work": 45739,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 6415344,
+   "work": 87931,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 7103333,
+   "work": 77906,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "3": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 7781298,
+   "work": 100738,
+   "failed": false,
+   "verdicts": {
+    "2": "BLOCKED",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 8482060,
+   "work": 50426,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 9132589,
+   "work": 149919,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 9882607,
+   "work": 79674,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "3": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 10562390,
+   "work": 76338,
+   "failed": false,
+   "verdicts": {
+    "2": "BLOCKED",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 11238789,
+   "work": 44309,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 11883156,
+   "work": 78641,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 12561853,
+   "work": 76488,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "3": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 13238377,
+   "work": 75049,
+   "failed": false,
+   "verdicts": {
+    "2": "BLOCKED",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 13913487,
+   "work": 41973,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 14555521,
+   "work": 80734,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 15236322,
+   "work": 83438,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "3": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 15919822,
+   "work": 74630,
+   "failed": false,
+   "verdicts": {
+    "2": "BLOCKED",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 16594513,
+   "work": 41784,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 17236357,
+   "work": 76504,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 17912927,
+   "work": 75278,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "3": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 18588359,
+   "work": 77468,
+   "failed": false,
+   "verdicts": {
+    "2": "BLOCKED",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 19265915,
+   "work": 45060,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 19911067,
+   "work": 91314,
+   "failed": false,
+   "verdicts": {
+    "1": "changed",
+    "2": "BLOCKED",
+    "4": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 21202472,
+   "work": 81848,
+   "failed": false,
+   "verdicts": {
+    "1": "INCOMPLETE",
+    "2": "BLOCKED",
+    "3": "INCOMPLETE"
+   }
+  },
+  {
+   "at": 21884417,
+   "work": 76124,
+   "failed": false,
+   "verdicts": {
+    "2": "BLOCKED",
+    "3": "INCOMPLETE",
+    "4": "INCOMPLETE"
+   }
+  }
+ ],
+ "trace": [
+  {
+   "at": "2026-12-23T10:45:39.548Z",
+   "stage": "selection",
+   "outcome": "refreshed"
+  },
+  {
+   "at": "2026-12-23T10:45:39.563Z",
+   "stage": "impact",
+   "outcome": "reused"
+  },
+  {
+   "at": "2026-12-23T10:45:43.507Z",
+   "stage": "contracts",
+   "outcome": "reused"
+  },
+  {
+   "at": "2026-12-23T10:45:47.531Z",
+   "stage": "checks",
+   "outcome": "refreshed"
+  },
+  {
+   "at": "2026-12-23T10:45:50.681Z",
+   "stage": "review",
+   "outcome": "BLOCKED"
+  },
+  {
+   "at": "2026-12-23T10:46:19.898Z",
+   "stage": "verification",
+   "outcome": "linked"
+  },
+  {
+   "at": "2026-12-23T10:46:26.541Z",
+   "stage": "handoff",
+   "outcome": "linked"
+  }
+ ],
+ "upgrade": {
+  "number": 2,
+  "versions": [
+   "3.25.76",
+   "4.6.7"
+  ],
+  "rows": [
+   {
+    "id": "case-0",
+    "service": "orders",
+    "quantity": 2,
+    "expected": true,
+    "baseline": true,
+    "candidate": true,
+    "proposal": true
+   },
+   {
+    "id": "case-0",
+    "service": "importer",
+    "quantity": 2,
+    "expected": true,
+    "baseline": true,
+    "candidate": true,
+    "proposal": true
+   },
+   {
+    "id": "case-1",
+    "service": "orders",
+    "quantity": 0,
+    "expected": false,
+    "baseline": false,
+    "candidate": false,
+    "proposal": false
+   },
+   {
+    "id": "case-1",
+    "service": "importer",
+    "quantity": 0,
+    "expected": false,
+    "baseline": false,
+    "candidate": false,
+    "proposal": false
+   },
+   {
+    "id": "case-2",
+    "service": "orders",
+    "quantity": "missing",
+    "expected": true,
+    "baseline": true,
+    "candidate": true,
+    "proposal": true
+   },
+   {
+    "id": "case-2",
+    "service": "importer",
+    "quantity": "missing",
+    "expected": false,
+    "baseline": false,
+    "candidate": true,
+    "proposal": false
+   },
+   {
+    "id": "case-3",
+    "service": "orders",
+    "quantity": "missing",
+    "expected": true,
+    "baseline": true,
+    "candidate": true,
+    "proposal": true
+   },
+   {
+    "id": "case-3",
+    "service": "importer",
+    "quantity": "missing",
+    "expected": false,
+    "baseline": false,
+    "candidate": true,
+    "proposal": false
+   },
+   {
+    "id": "case-4",
+    "service": "orders",
+    "quantity": 1,
+    "expected": true,
+    "baseline": true,
+    "candidate": true,
+    "proposal": true
+   },
+   {
+    "id": "case-4",
+    "service": "importer",
+    "quantity": 1,
+    "expected": true,
+    "baseline": true,
+    "candidate": true,
+    "proposal": true
+   },
+   {
+    "id": "case-5",
+    "service": "orders",
+    "quantity": -1,
+    "expected": false,
+    "baseline": false,
+    "candidate": false,
+    "proposal": false
+   },
+   {
+    "id": "case-5",
+    "service": "importer",
+    "quantity": -1,
+    "expected": false,
+    "baseline": false,
+    "candidate": false,
+    "proposal": false
+   },
+   {
+    "id": "case-6",
+    "service": "orders",
+    "quantity": 1.5,
+    "expected": false,
+    "baseline": false,
+    "candidate": false,
+    "proposal": false
+   },
+   {
+    "id": "case-6",
+    "service": "importer",
+    "quantity": 1.5,
+    "expected": false,
+    "baseline": false,
+    "candidate": false,
+    "proposal": false
+   },
+   {
+    "id": "case-7",
+    "service": "orders",
+    "quantity": 3,
+    "expected": false,
+    "baseline": false,
+    "candidate": false,
+    "proposal": false
+   },
+   {
+    "id": "case-7",
+    "service": "importer",
+    "quantity": 3,
+    "expected": false,
+    "baseline": false,
+    "candidate": false,
+    "proposal": false
+   }
+  ],
+  "diff": "--- a/sample/importer/index.ts\n+++ b/sample/importer/index.ts\n@@ -6,3 +6,3 @@\n     const parsed = order.safeParse(row);\n-    return parsed.success && parsed.data.quantity !== undefined;\n+    return parsed.success && typeof row === 'object' && row !== null && 'quantity' in row && row.quantity !== undefined && typeof row.quantity === 'number' && parsed.data.quantity !== undefined;\n   });\n",
+  "generationMs": 1002,
+  "tokens": 508
+ }
+}
