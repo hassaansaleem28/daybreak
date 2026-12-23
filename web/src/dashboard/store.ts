@@ -28,8 +28,8 @@ export function useRoute() {
   return [route, go] as const;
 }
 
-async function read<T>(path: string): Promise<T> {
-  const res = await fetch(path, { signal: AbortSignal.timeout(8000) });
+async function read<T>(path: '/api/index' | `/api/view/${string}`): Promise<T> {
+  const res = await fetch(new URL(path, location.origin), { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw Error('Unavailable');
   return res.json() as Promise<T>;
 }
@@ -53,16 +53,17 @@ export function useEvidence(id: string, choose: (id: string) => void): Loaded {
     return () => { live = false; };
   }, [attempt]);
 
-  const listed = entries.some(e => e.id === id);
+  // Only an id the server listed is ever requested, never the text in the address bar.
+  const listed = entries.find(e => e.id === id)?.id;
   useEffect(() => {
     if (!id || !entries.length) return;
     if (!listed) { setView(undefined); setProblem('unknown'); return; }
     let live = true;
     setProblem(undefined);
     if (current.current?.id !== id) setView(undefined);
-    const load = (refresh: boolean) => read<View>(`/api/view/${id}`).then(next => {
+    const load = (refresh: boolean) => read<View>(`/api/view/${encodeURIComponent(listed)}`).then(next => {
       if (!live) return;
-      if (next.id !== id) throw Error('Unexpected run');
+      if (next.id !== listed) throw Error('Unexpected run');
       setProblem(undefined);
       setView(old => (old?.id === next.id && old.updated === next.updated && old.status === next.status ? old : next));
     }).catch(() => { if (live) setProblem(refresh ? 'refresh' : 'read'); });
@@ -72,7 +73,7 @@ export function useEvidence(id: string, choose: (id: string) => void): Loaded {
       if (current.current?.status === 'running' && !document.hidden) void load(true);
     }, 15000);
     return () => { live = false; clearInterval(timer); };
-  }, [id, listed, attempt]);
+  }, [id, listed, entries.length, attempt]);
 
   return { entries, view, problem, retry: () => { setProblem(undefined); setAttempt(n => n + 1); } };
 }
