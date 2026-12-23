@@ -1,0 +1,240 @@
+{
+  "decision": "BLOCKED",
+  "evidence": {
+    "repo": "local/daybreak",
+    "candidate": "be951575bf615ad6426cdc08917c6517c3384238386ff192826e7c9da0f6d4f3",
+    "changes": [
+      {
+        "pkg": "zod",
+        "path": "node_modules/zod",
+        "from": "3.25.76",
+        "to": "4.6.7",
+        "kind": "changed",
+        "routes": [
+          [
+            "sample/orders",
+            "sample/validation",
+            "node_modules/zod"
+          ],
+          [
+            "sample/importer",
+            "sample/validation",
+            "node_modules/zod"
+          ],
+          [
+            "sample/validation",
+            "node_modules/zod"
+          ]
+        ],
+        "direct": true
+      }
+    ],
+    "baseTests": [
+      {
+        "service": "orders",
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 2
+        },
+        "expected": true,
+        "accepted": true,
+        "pass": true
+      },
+      {
+        "service": "importer",
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 2
+        },
+        "expected": true,
+        "accepted": true,
+        "pass": true
+      },
+      {
+        "service": "orders",
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 0
+        },
+        "expected": false,
+        "accepted": false,
+        "pass": true
+      },
+      {
+        "service": "importer",
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 0
+        },
+        "expected": false,
+        "accepted": false,
+        "pass": true
+      },
+      {
+        "service": "orders",
+        "input": {
+          "sku": "[redacted]"
+        },
+        "expected": true,
+        "accepted": true,
+        "pass": true
+      },
+      {
+        "service": "importer",
+        "input": {
+          "sku": "[redacted]"
+        },
+        "expected": false,
+        "accepted": false,
+        "pass": true
+      }
+    ],
+    "candidateTests": [
+      {
+        "service": "orders",
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 2
+        },
+        "expected": true,
+        "accepted": true,
+        "pass": true
+      },
+      {
+        "service": "importer",
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 2
+        },
+        "expected": true,
+        "accepted": true,
+        "pass": true
+      },
+      {
+        "service": "orders",
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 0
+        },
+        "expected": false,
+        "accepted": false,
+        "pass": true
+      },
+      {
+        "service": "importer",
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 0
+        },
+        "expected": false,
+        "accepted": false,
+        "pass": true
+      },
+      {
+        "service": "orders",
+        "input": {
+          "sku": "[redacted]"
+        },
+        "expected": true,
+        "accepted": true,
+        "pass": true
+      },
+      {
+        "service": "importer",
+        "input": {
+          "sku": "[redacted]"
+        },
+        "expected": false,
+        "accepted": true,
+        "pass": false
+      }
+    ],
+    "policyChange": false,
+    "history": null,
+    "jobs": [
+      {
+        "name": "build",
+        "revision": "be951575bf615ad6426cdc08917c6517c3384238386ff192826e7c9da0f6d4f3",
+        "status": "passed"
+      },
+      {
+        "name": "orders",
+        "revision": "be951575bf615ad6426cdc08917c6517c3384238386ff192826e7c9da0f6d4f3",
+        "status": "passed"
+      },
+      {
+        "name": "importer",
+        "revision": "be951575bf615ad6426cdc08917c6517c3384238386ff192826e7c9da0f6d4f3",
+        "status": "failed"
+      },
+      {
+        "name": "Sonar",
+        "revision": "be951575bf615ad6426cdc08917c6517c3384238386ff192826e7c9da0f6d4f3",
+        "status": "unknown"
+      }
+    ]
+  },
+  "action": "Ask the importer owner whether the previous behavior must be preserved before changing validation.",
+  "reasons": [
+    "importer: regression",
+    "Sonar: unknown",
+    "importer: failed",
+    "Prior reversions: unknown",
+    "Behavior policy requires a human decision"
+  ],
+  "risk": "importer accepted an order it previously rejected: {\"sku\":\"[redacted]\"}.",
+  "coverage": [
+    {
+      "name": "build",
+      "status": "passed"
+    },
+    {
+      "name": "Sonar",
+      "status": "unknown"
+    },
+    {
+      "name": "orders",
+      "status": "passed"
+    },
+    {
+      "name": "importer",
+      "status": "failed"
+    }
+  ],
+  "failures": [
+    {
+      "service": "importer",
+      "input": {
+        "sku": "[redacted]"
+      },
+      "expected": false,
+      "accepted": true,
+      "pass": false,
+      "classification": "regression"
+    }
+  ],
+  "human": true,
+  "matches": [],
+  "scope": "sample/orders → sample/validation → node_modules/zod; sample/importer → sample/validation → node_modules/zod; sample/validation → node_modules/zod",
+  "source": "Local npm snapshots and contracts; offline Omega Echo (deterministic notes); no GitHub PR. History and Sonar unknown.",
+  "reviewId": "demo23",
+  "runId": "recovery-314a4c6b2d6fd7fbed62116d",
+  "base": "74393cb5e9d1458926134dfbbf497c3b4ba7832339a575a3de127cc951c7f7f1",
+  "baseJobs": [
+    {
+      "name": "build",
+      "revision": "74393cb5e9d1458926134dfbbf497c3b4ba7832339a575a3de127cc951c7f7f1",
+      "status": "passed"
+    },
+    {
+      "name": "orders",
+      "revision": "74393cb5e9d1458926134dfbbf497c3b4ba7832339a575a3de127cc951c7f7f1",
+      "status": "passed"
+    },
+    {
+      "name": "importer",
+      "revision": "74393cb5e9d1458926134dfbbf497c3b4ba7832339a575a3de127cc951c7f7f1",
+      "status": "passed"
+    }
+  ]
+}

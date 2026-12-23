@@ -1,0 +1,15 @@
+{"at":"2026-12-23T04:43:12.482Z","reviewId":"demo23","action":"checkpoint","omegaRunId":"workflow_run_1bf96868-4c29-45c4-b486-8bd3b57f5395","phase":"after_superstep","completed":["input"]}
+{"at":"2026-12-23T04:43:12.486Z","reviewId":"demo23","action":"started","name":"impact"}
+{"at":"2026-12-23T04:43:12.525Z","reviewId":"demo23","action":"recorded","name":"impact"}
+{"at":"2026-12-23T04:43:12.527Z","reviewId":"demo23","action":"checkpoint","omegaRunId":"workflow_run_1bf96868-4c29-45c4-b486-8bd3b57f5395","phase":"after_superstep","completed":["input","impact"]}
+{"at":"2026-12-23T04:43:12.527Z","reviewId":"demo23","action":"started","name":"verification"}
+{"at":"2026-12-23T04:43:15.541Z","reviewId":"demo23","action":"recorded","name":"verification"}
+{"at":"2026-12-23T04:43:18.162Z","reviewId":"demo23","action":"resume","reused":["input","impact"]}
+{"at":"2026-12-23T04:43:18.182Z","reviewId":"demo23","action":"reconciled","name":"verification"}
+{"at":"2026-12-23T04:43:18.185Z","reviewId":"demo23","action":"checkpoint","omegaRunId":"workflow_run_927daa2b-1c6f-4751-9c55-76b70445aff8","phase":"after_superstep","completed":["input","impact","verification"]}
+{"at":"2026-12-23T04:43:18.186Z","reviewId":"demo23","action":"started","name":"review"}
+{"at":"2026-12-23T04:43:18.224Z","reviewId":"demo23","action":"recorded","name":"review"}
+{"at":"2026-12-23T04:43:18.226Z","reviewId":"demo23","action":"checkpoint","omegaRunId":"workflow_run_927daa2b-1c6f-4751-9c55-76b70445aff8","phase":"after_superstep","completed":["input","impact","verification","review"]}
+{"at":"2026-12-23T04:43:18.229Z","reviewId":"demo23","action":"checkpoint","omegaRunId":"workflow_run_927daa2b-1c6f-4751-9c55-76b70445aff8","phase":"after_superstep","completed":["input","impact","verification","review","final"]}
+{"at":"2026-12-23T04:43:18.230Z","reviewId":"demo23","action":"checkpoint","omegaRunId":"workflow_run_927daa2b-1c6f-4751-9c55-76b70445aff8","phase":"finished","completed":["input","impact","verification","review","final"]}
+{"at":"2026-12-23T04:43:18.234Z","reviewId":"demo23","action":"report available","decision":"BLOCKED"}

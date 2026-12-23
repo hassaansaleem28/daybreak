@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "shift-911d6bc1-6a24-4496-b124-a0699704262d",
+  "repo": "hassaansaleem28/daybreak",
+  "started": "2026-12-23T04:40:26.000Z",
+  "plan": {
+    "mode": "live",
+    "durationMs": 22500000,
+    "intervalMs": 600000
+  }
+}

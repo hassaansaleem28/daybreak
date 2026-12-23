@@ -1,0 +1,734 @@
+# Daybreak · live · complete
+
+hassaansaleem28/daybreak · shift-911d6bc1-6a24-4496-b124-a0699704262d
+2026-12-23T04:40:26.000Z → 2026-12-23T10:55:26.092Z
+Main 6cc510ce79b68bbd97b504992e2a6a2e7d594215 · independent gate: passed
+Measured 22500077 ms · longest continuous 22500077 ms · 0 gaps. Not a qualification claim.
+No direct AI attempt recorded in this shift.
+Incomplete observations — refresh before acting.
+
+## PR #2 · BLOCKED · NOT PROPOSED
+gh-6d825be5-178b-4d06-b8af-d25022b11332 · 2026-12-23T10:45:50.632Z
+Head 4276d1a682275f24409e4baf91ea8157ae50a223 · base 0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2 · merge base 0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2
+Scoped replay: completed · Zod 3.25.76 → 4.6.7
+Missing quantity defaults to one. Should batch rows still require an explicit quantity?
+- baseline: 6/6
+- upgrade: 5/6
+Original build unknown · GitHub Sonar observation passed
+Published: none · candidate CI unknown · independent candidate gate unknown
+
+## PR #2 · BLOCKED · LOCAL ONLY
+verify-aae4315a-c022-4b16-9361-3874f255eb80 · 2026-12-23T10:46:19.834Z
+Head 4276d1a682275f24409e4baf91ea8157ae50a223 · base 0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2 · merge base 0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2
+Scoped replay: completed · Zod 3.25.76 → 4.6.7
+Echo · prior proposal rechecked, no new generation · Direct Groq · openai/gpt-oss-120b · AI-proposed guard logic, local code assembly · reused repair receipt · attempt 1 · generation 1002 ms · tokens: input 303, output 205, total 508 · independent verification: LOCAL ONLY. Review the local guard and current main.
+
+```diff
+--- a/sample/importer/index.ts
++++ b/sample/importer/index.ts
+@@ -6,3 +6,3 @@
+     const parsed = order.safeParse(row);
+-    return parsed.success && parsed.data.quantity !== undefined;
++    return parsed.success && typeof row === 'object' && row !== null && 'quantity' in row && row.quantity !== undefined && typeof row.quantity === 'number' && parsed.data.quantity !== undefined;
+   });
+```
+
+Missing quantity defaults to one. Should batch rows still require an explicit quantity?
+- baseline: 16/16
+- upgrade: 14/16
+- proposal: 16/16
+Original build unknown · GitHub Sonar observation passed
+Published: none · candidate CI unknown · independent candidate gate unknown
+
+## PR #4 · INCOMPLETE · NOT PROPOSED
+gh-525202dd-bf6f-4890-8dd3-b16e5f241622 · 2026-12-23T10:45:26.218Z
+Head ff774ef0a27affabf45eec75372b47c7613bae78 · base 0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2 · merge base 0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2
+Scoped replay: unavailable
+Original build unknown · GitHub Sonar observation passed
+Published: none · candidate CI unknown · independent candidate gate unknown
+
+## PR #3 · INCOMPLETE · NOT PROPOSED
+gh-6c63102c-6b41-473a-9598-b8c142de0faf · 2026-12-23T10:45:36.391Z
+Head 50c63da31435f584140585191af3741c70fcf4ce · base 0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2 · merge base 0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2
+Scoped replay: unavailable
+Original build unknown · GitHub Sonar observation passed
+Published: none · candidate CI unknown · independent candidate gate unknown
+
+## Earlier reviews · refresh before acting
+- PR #1 · INCOMPLETE · 2026-12-23T10:35:03.318Z · c9cef5a565dd01020321558a47d997e5688a5893 · gh-1582fe40-47f7-4797-b711-ecae1179b3a1
+
+No approval or merge. Review scoped evidence and current main separately.
+
+## Activity (UTC)
+- 2026-12-23T04:40:26.014Z · +0 ms · cycle 0 · shift started
+- 2026-12-23T04:40:26.043Z · +29 ms · cycle 1 · discovery started
+- 2026-12-23T04:40:28.834Z · +2819 ms · cycle 1 · discovery truncated
+- 2026-12-23T04:40:31.377Z · +5362 ms · cycle 1 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T04:40:34.396Z · +8381 ms · cycle 1 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-abf68207-6b10-41e9-9b0f-570d7f823830
+- 2026-12-23T04:40:34.407Z · +8393 ms · cycle 1 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-abf68207-6b10-41e9-9b0f-570d7f823830
+- 2026-12-23T04:40:34.424Z · +8410 ms · cycle 1 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-abf68207-6b10-41e9-9b0f-570d7f823830
+- 2026-12-23T04:40:38.705Z · +12690 ms · cycle 1 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-abf68207-6b10-41e9-9b0f-570d7f823830
+- 2026-12-23T04:40:41.978Z · +15963 ms · cycle 1 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-abf68207-6b10-41e9-9b0f-570d7f823830
+- 2026-12-23T04:40:45.429Z · +19415 ms · cycle 1 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6fea45e3-6c84-4bcf-be27-5c50693b154d
+- 2026-12-23T04:40:45.440Z · +19426 ms · cycle 1 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6fea45e3-6c84-4bcf-be27-5c50693b154d
+- 2026-12-23T04:40:45.453Z · +19439 ms · cycle 1 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6fea45e3-6c84-4bcf-be27-5c50693b154d
+- 2026-12-23T04:40:49.949Z · +23934 ms · cycle 1 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6fea45e3-6c84-4bcf-be27-5c50693b154d
+- 2026-12-23T04:40:53.770Z · +27756 ms · cycle 1 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6fea45e3-6c84-4bcf-be27-5c50693b154d
+- 2026-12-23T04:40:57.636Z · +31622 ms · cycle 1 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5ba1bf0b-9900-4272-b152-b41a4f8e232a
+- 2026-12-23T04:40:57.651Z · +31637 ms · cycle 1 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5ba1bf0b-9900-4272-b152-b41a4f8e232a
+- 2026-12-23T04:41:09.683Z · +43669 ms · cycle 1 · contracts unavailable · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5ba1bf0b-9900-4272-b152-b41a4f8e232a
+- 2026-12-23T04:41:34.294Z · +68279 ms · cycle 1 · checks unavailable · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5ba1bf0b-9900-4272-b152-b41a4f8e232a
+- 2026-12-23T04:41:48.742Z · +82728 ms · cycle 1 · review changed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5ba1bf0b-9900-4272-b152-b41a4f8e232a
+- 2026-12-23T04:42:04.005Z · +97990 ms · cycle 1 · review changed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6fea45e3-6c84-4bcf-be27-5c50693b154d
+- 2026-12-23T04:42:16.028Z · +110014 ms · cycle 1 · main changed
+- 2026-12-23T04:42:16.040Z · +110025 ms · cycle 1 · handoff unavailable
+- 2026-12-23T04:42:16.094Z · +110080 ms · cycle 1 · idle backoff
+- 2026-12-23T05:02:16.120Z · +1310106 ms · cycle 1 · idle complete
+- 2026-12-23T05:02:16.125Z · +1310110 ms · cycle 2 · discovery started
+- 2026-12-23T05:02:26.179Z · +1320165 ms · cycle 2 · discovery failed
+- 2026-12-23T05:02:36.274Z · +1330260 ms · cycle 2 · main unavailable
+- 2026-12-23T05:02:36.291Z · +1330277 ms · cycle 2 · handoff unavailable
+- 2026-12-23T05:02:36.323Z · +1330309 ms · cycle 2 · idle backoff
+- 2026-12-23T05:42:36.340Z · +3730326 ms · cycle 2 · idle complete
+- 2026-12-23T05:42:36.351Z · +3730337 ms · cycle 3 · discovery started
+- 2026-12-23T05:42:38.640Z · +3732625 ms · cycle 3 · discovery truncated
+- 2026-12-23T05:42:41.940Z · +3735926 ms · cycle 3 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T05:42:45.156Z · +3739141 ms · cycle 3 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-3049f3a7-8d20-490e-91e1-b6c8358d02a6
+- 2026-12-23T05:42:45.174Z · +3739160 ms · cycle 3 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-3049f3a7-8d20-490e-91e1-b6c8358d02a6
+- 2026-12-23T05:42:51.913Z · +3745898 ms · cycle 3 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-3049f3a7-8d20-490e-91e1-b6c8358d02a6
+- 2026-12-23T05:42:58.738Z · +3752724 ms · cycle 3 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-3049f3a7-8d20-490e-91e1-b6c8358d02a6
+- 2026-12-23T05:43:03.526Z · +3757511 ms · cycle 3 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-3049f3a7-8d20-490e-91e1-b6c8358d02a6
+- 2026-12-23T05:43:32.855Z · +3786841 ms · cycle 3 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-8dac6ca0-955f-4f03-a6a1-e9ec10309646
+- 2026-12-23T05:43:36.144Z · +3790130 ms · cycle 3 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-3ad49381-7144-43ef-bade-e40b871b02c2
+- 2026-12-23T05:43:36.163Z · +3790149 ms · cycle 3 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-3ad49381-7144-43ef-bade-e40b871b02c2
+- 2026-12-23T05:43:36.184Z · +3790170 ms · cycle 3 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-3ad49381-7144-43ef-bade-e40b871b02c2
+- 2026-12-23T05:43:40.173Z · +3794158 ms · cycle 3 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-3ad49381-7144-43ef-bade-e40b871b02c2
+- 2026-12-23T05:43:43.306Z · +3797292 ms · cycle 3 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-3ad49381-7144-43ef-bade-e40b871b02c2
+- 2026-12-23T05:43:46.350Z · +3800336 ms · cycle 3 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-b1ff8014-bd5c-410e-9980-c4f8025149a9
+- 2026-12-23T05:43:46.367Z · +3800353 ms · cycle 3 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-b1ff8014-bd5c-410e-9980-c4f8025149a9
+- 2026-12-23T05:43:46.387Z · +3800373 ms · cycle 3 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-b1ff8014-bd5c-410e-9980-c4f8025149a9
+- 2026-12-23T05:43:50.580Z · +3804565 ms · cycle 3 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-b1ff8014-bd5c-410e-9980-c4f8025149a9
+- 2026-12-23T05:43:53.555Z · +3807540 ms · cycle 3 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-b1ff8014-bd5c-410e-9980-c4f8025149a9
+- 2026-12-23T05:43:59.978Z · +3813964 ms · cycle 3 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-3049f3a7-8d20-490e-91e1-b6c8358d02a6
+- 2026-12-23T05:43:59.997Z · +3813983 ms · cycle 3 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-3ad49381-7144-43ef-bade-e40b871b02c2
+- 2026-12-23T05:44:00.017Z · +3814002 ms · cycle 3 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-b1ff8014-bd5c-410e-9980-c4f8025149a9
+- 2026-12-23T05:44:00.104Z · +3814089 ms · cycle 3 · idle waiting
+- 2026-12-23T05:54:00.143Z · +4414129 ms · cycle 3 · idle complete
+- 2026-12-23T05:54:00.150Z · +4414135 ms · cycle 4 · discovery started
+- 2026-12-23T05:54:02.487Z · +4416472 ms · cycle 4 · discovery truncated
+- 2026-12-23T05:54:05.944Z · +4419930 ms · cycle 4 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T05:54:09.095Z · +4423080 ms · cycle 4 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-b326f23f-d22f-44ad-bbd1-d3b94d44fc8c
+- 2026-12-23T05:54:09.115Z · +4423101 ms · cycle 4 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-b326f23f-d22f-44ad-bbd1-d3b94d44fc8c
+- 2026-12-23T05:54:09.135Z · +4423121 ms · cycle 4 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-b326f23f-d22f-44ad-bbd1-d3b94d44fc8c
+- 2026-12-23T05:54:13.074Z · +4427060 ms · cycle 4 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-b326f23f-d22f-44ad-bbd1-d3b94d44fc8c
+- 2026-12-23T05:54:16.276Z · +4430261 ms · cycle 4 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-b326f23f-d22f-44ad-bbd1-d3b94d44fc8c
+- 2026-12-23T05:54:19.507Z · +4433493 ms · cycle 4 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-ecd3470e-4240-4a74-8144-3fa4f201aa55
+- 2026-12-23T05:54:19.525Z · +4433511 ms · cycle 4 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-ecd3470e-4240-4a74-8144-3fa4f201aa55
+- 2026-12-23T05:54:23.619Z · +4437605 ms · cycle 4 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-ecd3470e-4240-4a74-8144-3fa4f201aa55
+- 2026-12-23T05:54:27.556Z · +4441541 ms · cycle 4 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-ecd3470e-4240-4a74-8144-3fa4f201aa55
+- 2026-12-23T05:54:30.815Z · +4444800 ms · cycle 4 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-ecd3470e-4240-4a74-8144-3fa4f201aa55
+- 2026-12-23T05:55:00.623Z · +4474608 ms · cycle 4 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-70eee325-5b90-4213-a031-59c16d816de2
+- 2026-12-23T05:55:03.619Z · +4477604 ms · cycle 4 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-f7767aff-701e-4a52-9b66-c4eae11ef64a
+- 2026-12-23T05:55:03.630Z · +4477616 ms · cycle 4 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-f7767aff-701e-4a52-9b66-c4eae11ef64a
+- 2026-12-23T05:55:03.643Z · +4477629 ms · cycle 4 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-f7767aff-701e-4a52-9b66-c4eae11ef64a
+- 2026-12-23T05:55:07.657Z · +4481643 ms · cycle 4 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-f7767aff-701e-4a52-9b66-c4eae11ef64a
+- 2026-12-23T05:55:11.131Z · +4485117 ms · cycle 4 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-f7767aff-701e-4a52-9b66-c4eae11ef64a
+- 2026-12-23T05:55:17.482Z · +4491468 ms · cycle 4 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-b326f23f-d22f-44ad-bbd1-d3b94d44fc8c
+- 2026-12-23T05:55:17.501Z · +4491487 ms · cycle 4 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-ecd3470e-4240-4a74-8144-3fa4f201aa55
+- 2026-12-23T05:55:17.518Z · +4491504 ms · cycle 4 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-f7767aff-701e-4a52-9b66-c4eae11ef64a
+- 2026-12-23T05:55:17.597Z · +4491583 ms · cycle 4 · idle waiting
+- 2026-12-23T06:05:17.638Z · +5091623 ms · cycle 4 · idle complete
+- 2026-12-23T06:05:17.640Z · +5091625 ms · cycle 5 · discovery started
+- 2026-12-23T06:05:19.952Z · +5093938 ms · cycle 5 · discovery truncated
+- 2026-12-23T06:05:22.884Z · +5096870 ms · cycle 5 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T06:05:25.987Z · +5099973 ms · cycle 5 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0915c2f-8e10-47c0-af02-fb315c2ab589
+- 2026-12-23T06:05:25.995Z · +5099980 ms · cycle 5 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0915c2f-8e10-47c0-af02-fb315c2ab589
+- 2026-12-23T06:05:26.003Z · +5099988 ms · cycle 5 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0915c2f-8e10-47c0-af02-fb315c2ab589
+- 2026-12-23T06:05:30.173Z · +5104158 ms · cycle 5 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0915c2f-8e10-47c0-af02-fb315c2ab589
+- 2026-12-23T06:05:33.339Z · +5107324 ms · cycle 5 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0915c2f-8e10-47c0-af02-fb315c2ab589
+- 2026-12-23T06:05:36.324Z · +5110310 ms · cycle 5 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-9390fa68-38f8-4660-b1b8-d8d59bf1a0f6
+- 2026-12-23T06:05:36.332Z · +5110318 ms · cycle 5 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-9390fa68-38f8-4660-b1b8-d8d59bf1a0f6
+- 2026-12-23T06:05:36.341Z · +5110326 ms · cycle 5 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-9390fa68-38f8-4660-b1b8-d8d59bf1a0f6
+- 2026-12-23T06:05:41.508Z · +5115494 ms · cycle 5 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-9390fa68-38f8-4660-b1b8-d8d59bf1a0f6
+- 2026-12-23T06:05:44.714Z · +5118699 ms · cycle 5 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-9390fa68-38f8-4660-b1b8-d8d59bf1a0f6
+- 2026-12-23T06:05:48.098Z · +5122083 ms · cycle 5 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-8cc15092-75e5-44e3-90f7-a31485c045de
+- 2026-12-23T06:05:48.105Z · +5122091 ms · cycle 5 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-8cc15092-75e5-44e3-90f7-a31485c045de
+- 2026-12-23T06:05:52.102Z · +5126087 ms · cycle 5 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-8cc15092-75e5-44e3-90f7-a31485c045de
+- 2026-12-23T06:05:55.898Z · +5129884 ms · cycle 5 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-8cc15092-75e5-44e3-90f7-a31485c045de
+- 2026-12-23T06:05:58.988Z · +5132974 ms · cycle 5 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-8cc15092-75e5-44e3-90f7-a31485c045de
+- 2026-12-23T06:06:29.109Z · +5163095 ms · cycle 5 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-779997f9-c1b8-4f5e-b136-583cdec86c34
+- 2026-12-23T06:06:35.478Z · +5169464 ms · cycle 5 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0915c2f-8e10-47c0-af02-fb315c2ab589
+- 2026-12-23T06:06:35.486Z · +5169472 ms · cycle 5 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-9390fa68-38f8-4660-b1b8-d8d59bf1a0f6
+- 2026-12-23T06:06:35.493Z · +5169479 ms · cycle 5 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-8cc15092-75e5-44e3-90f7-a31485c045de
+- 2026-12-23T06:06:35.529Z · +5169515 ms · cycle 5 · idle waiting
+- 2026-12-23T06:16:35.549Z · +5769535 ms · cycle 5 · idle complete
+- 2026-12-23T06:16:35.551Z · +5769537 ms · cycle 6 · discovery started
+- 2026-12-23T06:16:37.659Z · +5771645 ms · cycle 6 · discovery truncated
+- 2026-12-23T06:16:42.355Z · +5776340 ms · cycle 6 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T06:16:45.665Z · +5779650 ms · cycle 6 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2a57ea45-409f-44a6-bafc-b2b979e4c02e
+- 2026-12-23T06:16:45.668Z · +5779653 ms · cycle 6 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2a57ea45-409f-44a6-bafc-b2b979e4c02e
+- 2026-12-23T06:16:45.671Z · +5779657 ms · cycle 6 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2a57ea45-409f-44a6-bafc-b2b979e4c02e
+- 2026-12-23T06:16:49.732Z · +5783717 ms · cycle 6 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2a57ea45-409f-44a6-bafc-b2b979e4c02e
+- 2026-12-23T06:16:52.810Z · +5786795 ms · cycle 6 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2a57ea45-409f-44a6-bafc-b2b979e4c02e
+- 2026-12-23T06:16:55.823Z · +5789808 ms · cycle 6 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eeacbc07-ae6e-4dc9-b653-a0e3e3b06d38
+- 2026-12-23T06:16:55.829Z · +5789814 ms · cycle 6 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eeacbc07-ae6e-4dc9-b653-a0e3e3b06d38
+- 2026-12-23T06:16:55.837Z · +5789822 ms · cycle 6 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eeacbc07-ae6e-4dc9-b653-a0e3e3b06d38
+- 2026-12-23T06:17:00.009Z · +5793995 ms · cycle 6 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eeacbc07-ae6e-4dc9-b653-a0e3e3b06d38
+- 2026-12-23T06:17:03.353Z · +5797339 ms · cycle 6 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eeacbc07-ae6e-4dc9-b653-a0e3e3b06d38
+- 2026-12-23T06:17:06.567Z · +5800553 ms · cycle 6 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-54b83c92-fb65-4faa-aec0-de9f77beb1be
+- 2026-12-23T06:17:06.575Z · +5800560 ms · cycle 6 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-54b83c92-fb65-4faa-aec0-de9f77beb1be
+- 2026-12-23T06:17:06.583Z · +5800568 ms · cycle 6 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-54b83c92-fb65-4faa-aec0-de9f77beb1be
+- 2026-12-23T06:17:10.719Z · +5804704 ms · cycle 6 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-54b83c92-fb65-4faa-aec0-de9f77beb1be
+- 2026-12-23T06:17:14.069Z · +5808055 ms · cycle 6 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-54b83c92-fb65-4faa-aec0-de9f77beb1be
+- 2026-12-23T06:17:21.276Z · +5815262 ms · cycle 6 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2a57ea45-409f-44a6-bafc-b2b979e4c02e
+- 2026-12-23T06:17:21.282Z · +5815268 ms · cycle 6 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eeacbc07-ae6e-4dc9-b653-a0e3e3b06d38
+- 2026-12-23T06:17:21.290Z · +5815275 ms · cycle 6 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-54b83c92-fb65-4faa-aec0-de9f77beb1be
+- 2026-12-23T06:17:21.319Z · +5815305 ms · cycle 6 · idle waiting
+- 2026-12-23T06:27:21.339Z · +6415325 ms · cycle 6 · idle complete
+- 2026-12-23T06:27:21.344Z · +6415329 ms · cycle 7 · discovery started
+- 2026-12-23T06:27:24.226Z · +6418212 ms · cycle 7 · discovery truncated
+- 2026-12-23T06:27:28.580Z · +6422565 ms · cycle 7 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T06:27:31.714Z · +6425699 ms · cycle 7 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fa360140-318d-487f-b5e2-6ff5468e9c90
+- 2026-12-23T06:27:31.722Z · +6425707 ms · cycle 7 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fa360140-318d-487f-b5e2-6ff5468e9c90
+- 2026-12-23T06:27:36.032Z · +6430018 ms · cycle 7 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fa360140-318d-487f-b5e2-6ff5468e9c90
+- 2026-12-23T06:27:40.138Z · +6434123 ms · cycle 7 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fa360140-318d-487f-b5e2-6ff5468e9c90
+- 2026-12-23T06:27:43.234Z · +6437220 ms · cycle 7 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fa360140-318d-487f-b5e2-6ff5468e9c90
+- 2026-12-23T06:28:20.488Z · +6474474 ms · cycle 7 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-af07cb0b-e48e-4555-8b1f-02cf087fe28c
+- 2026-12-23T06:28:23.670Z · +6477656 ms · cycle 7 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9cc350cc-cf4e-4ff8-9ef1-ebde45669e3c
+- 2026-12-23T06:28:23.722Z · +6477708 ms · cycle 7 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9cc350cc-cf4e-4ff8-9ef1-ebde45669e3c
+- 2026-12-23T06:28:23.731Z · +6477717 ms · cycle 7 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9cc350cc-cf4e-4ff8-9ef1-ebde45669e3c
+- 2026-12-23T06:28:28.086Z · +6482071 ms · cycle 7 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9cc350cc-cf4e-4ff8-9ef1-ebde45669e3c
+- 2026-12-23T06:28:31.173Z · +6485159 ms · cycle 7 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9cc350cc-cf4e-4ff8-9ef1-ebde45669e3c
+- 2026-12-23T06:28:34.392Z · +6488377 ms · cycle 7 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-1aad375a-e997-4989-bfbd-c9a1b74dcb98
+- 2026-12-23T06:28:34.401Z · +6488386 ms · cycle 7 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-1aad375a-e997-4989-bfbd-c9a1b74dcb98
+- 2026-12-23T06:28:34.409Z · +6488395 ms · cycle 7 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-1aad375a-e997-4989-bfbd-c9a1b74dcb98
+- 2026-12-23T06:28:39.101Z · +6493087 ms · cycle 7 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-1aad375a-e997-4989-bfbd-c9a1b74dcb98
+- 2026-12-23T06:28:42.590Z · +6496576 ms · cycle 7 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-1aad375a-e997-4989-bfbd-c9a1b74dcb98
+- 2026-12-23T06:28:49.259Z · +6503244 ms · cycle 7 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fa360140-318d-487f-b5e2-6ff5468e9c90
+- 2026-12-23T06:28:49.267Z · +6503253 ms · cycle 7 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9cc350cc-cf4e-4ff8-9ef1-ebde45669e3c
+- 2026-12-23T06:28:49.275Z · +6503261 ms · cycle 7 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-1aad375a-e997-4989-bfbd-c9a1b74dcb98
+- 2026-12-23T06:28:49.311Z · +6503297 ms · cycle 7 · idle waiting
+- 2026-12-23T06:38:49.328Z · +7103314 ms · cycle 7 · idle complete
+- 2026-12-23T06:38:49.333Z · +7103318 ms · cycle 8 · discovery started
+- 2026-12-23T06:38:51.317Z · +7105303 ms · cycle 8 · discovery truncated
+- 2026-12-23T06:38:53.761Z · +7107747 ms · cycle 8 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T06:38:56.825Z · +7110810 ms · cycle 8 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1c3226f6-7974-410b-810e-399f9d098274
+- 2026-12-23T06:38:56.833Z · +7110819 ms · cycle 8 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1c3226f6-7974-410b-810e-399f9d098274
+- 2026-12-23T06:38:56.842Z · +7110828 ms · cycle 8 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1c3226f6-7974-410b-810e-399f9d098274
+- 2026-12-23T06:39:00.681Z · +7114667 ms · cycle 8 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1c3226f6-7974-410b-810e-399f9d098274
+- 2026-12-23T06:39:03.750Z · +7117736 ms · cycle 8 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1c3226f6-7974-410b-810e-399f9d098274
+- 2026-12-23T06:39:06.777Z · +7120762 ms · cycle 8 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-bfa619ce-9546-4668-a933-0e88e2b5837b
+- 2026-12-23T06:39:06.828Z · +7120814 ms · cycle 8 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-bfa619ce-9546-4668-a933-0e88e2b5837b
+- 2026-12-23T06:39:10.807Z · +7124793 ms · cycle 8 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-bfa619ce-9546-4668-a933-0e88e2b5837b
+- 2026-12-23T06:39:14.896Z · +7128881 ms · cycle 8 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-bfa619ce-9546-4668-a933-0e88e2b5837b
+- 2026-12-23T06:39:18.287Z · +7132272 ms · cycle 8 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-bfa619ce-9546-4668-a933-0e88e2b5837b
+- 2026-12-23T06:39:49.560Z · +7163545 ms · cycle 8 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-2b72b1b6-6ef8-4762-9051-1569a7b45ff6
+- 2026-12-23T06:39:52.977Z · +7166963 ms · cycle 8 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2b521b1f-961d-4c03-a51f-bd8e960b9725
+- 2026-12-23T06:39:52.987Z · +7166972 ms · cycle 8 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2b521b1f-961d-4c03-a51f-bd8e960b9725
+- 2026-12-23T06:39:52.995Z · +7166980 ms · cycle 8 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2b521b1f-961d-4c03-a51f-bd8e960b9725
+- 2026-12-23T06:39:56.899Z · +7170884 ms · cycle 8 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2b521b1f-961d-4c03-a51f-bd8e960b9725
+- 2026-12-23T06:40:00.114Z · +7174100 ms · cycle 8 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2b521b1f-961d-4c03-a51f-bd8e960b9725
+- 2026-12-23T06:40:07.222Z · +7181208 ms · cycle 8 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1c3226f6-7974-410b-810e-399f9d098274
+- 2026-12-23T06:40:07.230Z · +7181216 ms · cycle 8 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-bfa619ce-9546-4668-a933-0e88e2b5837b
+- 2026-12-23T06:40:07.239Z · +7181224 ms · cycle 8 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2b521b1f-961d-4c03-a51f-bd8e960b9725
+- 2026-12-23T06:40:07.275Z · +7181261 ms · cycle 8 · idle waiting
+- 2026-12-23T06:50:07.294Z · +7781280 ms · cycle 8 · idle complete
+- 2026-12-23T06:50:07.298Z · +7781284 ms · cycle 9 · discovery started
+- 2026-12-23T06:50:12.389Z · +7786375 ms · cycle 9 · discovery truncated
+- 2026-12-23T06:50:15.524Z · +7789509 ms · cycle 9 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T06:50:19.286Z · +7793271 ms · cycle 9 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2dd6190f-9448-4113-a3a4-a2759c04d46f
+- 2026-12-23T06:50:19.295Z · +7793280 ms · cycle 9 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2dd6190f-9448-4113-a3a4-a2759c04d46f
+- 2026-12-23T06:50:19.304Z · +7793289 ms · cycle 9 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2dd6190f-9448-4113-a3a4-a2759c04d46f
+- 2026-12-23T06:50:23.482Z · +7797467 ms · cycle 9 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2dd6190f-9448-4113-a3a4-a2759c04d46f
+- 2026-12-23T06:50:27.107Z · +7801093 ms · cycle 9 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2dd6190f-9448-4113-a3a4-a2759c04d46f
+- 2026-12-23T06:50:30.567Z · +7804552 ms · cycle 9 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-4ae34144-ffb1-43e7-a3ce-691aede10f71
+- 2026-12-23T06:50:30.624Z · +7804610 ms · cycle 9 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-4ae34144-ffb1-43e7-a3ce-691aede10f71
+- 2026-12-23T06:50:30.634Z · +7804619 ms · cycle 9 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-4ae34144-ffb1-43e7-a3ce-691aede10f71
+- 2026-12-23T06:50:35.125Z · +7809111 ms · cycle 9 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-4ae34144-ffb1-43e7-a3ce-691aede10f71
+- 2026-12-23T06:50:39.591Z · +7813576 ms · cycle 9 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-4ae34144-ffb1-43e7-a3ce-691aede10f71
+- 2026-12-23T06:50:43.708Z · +7817693 ms · cycle 9 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2fc82dd5-786b-4929-b64a-cb160c13da34
+- 2026-12-23T06:50:43.717Z · +7817702 ms · cycle 9 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2fc82dd5-786b-4929-b64a-cb160c13da34
+- 2026-12-23T06:50:49.271Z · +7823257 ms · cycle 9 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2fc82dd5-786b-4929-b64a-cb160c13da34
+- 2026-12-23T06:50:54.656Z · +7828642 ms · cycle 9 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2fc82dd5-786b-4929-b64a-cb160c13da34
+- 2026-12-23T06:50:59.423Z · +7833408 ms · cycle 9 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2fc82dd5-786b-4929-b64a-cb160c13da34
+- 2026-12-23T06:51:38.208Z · +7872193 ms · cycle 9 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-eb30f6f1-594a-46fc-98bf-a7de3bf965d3
+- 2026-12-23T06:51:48.030Z · +7882015 ms · cycle 9 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2dd6190f-9448-4113-a3a4-a2759c04d46f
+- 2026-12-23T06:51:48.033Z · +7882018 ms · cycle 9 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-4ae34144-ffb1-43e7-a3ce-691aede10f71
+- 2026-12-23T06:51:48.036Z · +7882022 ms · cycle 9 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2fc82dd5-786b-4929-b64a-cb160c13da34
+- 2026-12-23T06:51:48.050Z · +7882036 ms · cycle 9 · idle waiting
+- 2026-12-23T07:01:48.058Z · +8482043 ms · cycle 9 · idle complete
+- 2026-12-23T07:01:48.060Z · +8482045 ms · cycle 10 · discovery started
+- 2026-12-23T07:01:51.351Z · +8485337 ms · cycle 10 · discovery truncated
+- 2026-12-23T07:01:55.064Z · +8489050 ms · cycle 10 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T07:01:58.537Z · +8492523 ms · cycle 10 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-ea7bae7e-1a6c-4f5a-ac83-b75bc437123f
+- 2026-12-23T07:01:58.544Z · +8492530 ms · cycle 10 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-ea7bae7e-1a6c-4f5a-ac83-b75bc437123f
+- 2026-12-23T07:01:58.552Z · +8492538 ms · cycle 10 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-ea7bae7e-1a6c-4f5a-ac83-b75bc437123f
+- 2026-12-23T07:02:02.946Z · +8496931 ms · cycle 10 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-ea7bae7e-1a6c-4f5a-ac83-b75bc437123f
+- 2026-12-23T07:02:06.935Z · +8500920 ms · cycle 10 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-ea7bae7e-1a6c-4f5a-ac83-b75bc437123f
+- 2026-12-23T07:02:11.436Z · +8505421 ms · cycle 10 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-c5f61008-37c3-419a-9859-2f84788733d0
+- 2026-12-23T07:02:11.492Z · +8505478 ms · cycle 10 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-c5f61008-37c3-419a-9859-2f84788733d0
+- 2026-12-23T07:02:11.500Z · +8505486 ms · cycle 10 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-c5f61008-37c3-419a-9859-2f84788733d0
+- 2026-12-23T07:02:16.450Z · +8510436 ms · cycle 10 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-c5f61008-37c3-419a-9859-2f84788733d0
+- 2026-12-23T07:02:19.804Z · +8513790 ms · cycle 10 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-c5f61008-37c3-419a-9859-2f84788733d0
+- 2026-12-23T07:02:23.121Z · +8517107 ms · cycle 10 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-a40d2364-ed13-4252-b807-d68da9326ed8
+- 2026-12-23T07:02:23.130Z · +8517116 ms · cycle 10 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-a40d2364-ed13-4252-b807-d68da9326ed8
+- 2026-12-23T07:02:23.139Z · +8517124 ms · cycle 10 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-a40d2364-ed13-4252-b807-d68da9326ed8
+- 2026-12-23T07:02:27.782Z · +8521768 ms · cycle 10 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-a40d2364-ed13-4252-b807-d68da9326ed8
+- 2026-12-23T07:02:31.144Z · +8525130 ms · cycle 10 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-a40d2364-ed13-4252-b807-d68da9326ed8
+- 2026-12-23T07:02:38.470Z · +8532455 ms · cycle 10 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-ea7bae7e-1a6c-4f5a-ac83-b75bc437123f
+- 2026-12-23T07:02:38.478Z · +8532464 ms · cycle 10 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-c5f61008-37c3-419a-9859-2f84788733d0
+- 2026-12-23T07:02:38.486Z · +8532472 ms · cycle 10 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-a40d2364-ed13-4252-b807-d68da9326ed8
+- 2026-12-23T07:02:38.519Z · +8532505 ms · cycle 10 · idle waiting
+- 2026-12-23T07:12:38.542Z · +9132528 ms · cycle 10 · idle complete
+- 2026-12-23T07:12:38.589Z · +9132575 ms · cycle 11 · discovery started
+- 2026-12-23T07:12:45.152Z · +9139138 ms · cycle 11 · discovery truncated
+- 2026-12-23T07:12:48.081Z · +9142066 ms · cycle 11 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T07:12:51.425Z · +9145411 ms · cycle 11 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-0898a9df-8621-4020-8277-5bd06d5435fc
+- 2026-12-23T07:12:51.477Z · +9145462 ms · cycle 11 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-0898a9df-8621-4020-8277-5bd06d5435fc
+- 2026-12-23T07:12:56.005Z · +9149990 ms · cycle 11 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-0898a9df-8621-4020-8277-5bd06d5435fc
+- 2026-12-23T07:13:00.639Z · +9154624 ms · cycle 11 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-0898a9df-8621-4020-8277-5bd06d5435fc
+- 2026-12-23T07:13:07.246Z · +9161232 ms · cycle 11 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-0898a9df-8621-4020-8277-5bd06d5435fc
+- 2026-12-23T07:14:20.230Z · +9234216 ms · cycle 11 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-8fcdf46e-e4a0-4cd0-8013-6405c414182b
+- 2026-12-23T07:14:26.153Z · +9240139 ms · cycle 11 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9fe28b61-5481-4353-84cc-c9068dfe1c8c
+- 2026-12-23T07:14:26.163Z · +9240148 ms · cycle 11 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9fe28b61-5481-4353-84cc-c9068dfe1c8c
+- 2026-12-23T07:14:26.171Z · +9240157 ms · cycle 11 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9fe28b61-5481-4353-84cc-c9068dfe1c8c
+- 2026-12-23T07:14:33.242Z · +9247228 ms · cycle 11 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9fe28b61-5481-4353-84cc-c9068dfe1c8c
+- 2026-12-23T07:14:37.193Z · +9251178 ms · cycle 11 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9fe28b61-5481-4353-84cc-c9068dfe1c8c
+- 2026-12-23T07:14:47.208Z · +9261194 ms · cycle 11 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0f13a1d-83d1-45a9-892a-a30ba0ffda69
+- 2026-12-23T07:14:47.216Z · +9261202 ms · cycle 11 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0f13a1d-83d1-45a9-892a-a30ba0ffda69
+- 2026-12-23T07:14:47.223Z · +9261209 ms · cycle 11 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0f13a1d-83d1-45a9-892a-a30ba0ffda69
+- 2026-12-23T07:14:53.982Z · +9267967 ms · cycle 11 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0f13a1d-83d1-45a9-892a-a30ba0ffda69
+- 2026-12-23T07:14:58.265Z · +9272251 ms · cycle 11 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0f13a1d-83d1-45a9-892a-a30ba0ffda69
+- 2026-12-23T07:15:08.450Z · +9282436 ms · cycle 11 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-0898a9df-8621-4020-8277-5bd06d5435fc
+- 2026-12-23T07:15:08.501Z · +9282486 ms · cycle 11 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-9fe28b61-5481-4353-84cc-c9068dfe1c8c
+- 2026-12-23T07:15:08.508Z · +9282494 ms · cycle 11 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e0f13a1d-83d1-45a9-892a-a30ba0ffda69
+- 2026-12-23T07:15:08.540Z · +9282525 ms · cycle 11 · idle waiting
+- 2026-12-23T07:25:08.560Z · +9882546 ms · cycle 11 · idle complete
+- 2026-12-23T07:25:08.607Z · +9882592 ms · cycle 12 · discovery started
+- 2026-12-23T07:25:10.697Z · +9884683 ms · cycle 12 · discovery truncated
+- 2026-12-23T07:25:13.434Z · +9887420 ms · cycle 12 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T07:25:16.500Z · +9890486 ms · cycle 12 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-ea0661da-2b7e-42c4-b5d6-0f0d0284a574
+- 2026-12-23T07:25:16.504Z · +9890490 ms · cycle 12 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-ea0661da-2b7e-42c4-b5d6-0f0d0284a574
+- 2026-12-23T07:25:16.509Z · +9890494 ms · cycle 12 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-ea0661da-2b7e-42c4-b5d6-0f0d0284a574
+- 2026-12-23T07:25:20.577Z · +9894563 ms · cycle 12 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-ea0661da-2b7e-42c4-b5d6-0f0d0284a574
+- 2026-12-23T07:25:23.740Z · +9897725 ms · cycle 12 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-ea0661da-2b7e-42c4-b5d6-0f0d0284a574
+- 2026-12-23T07:25:26.800Z · +9900785 ms · cycle 12 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fdac135f-a3bf-460d-a241-870f183bf696
+- 2026-12-23T07:25:26.808Z · +9900794 ms · cycle 12 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fdac135f-a3bf-460d-a241-870f183bf696
+- 2026-12-23T07:25:31.507Z · +9905492 ms · cycle 12 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fdac135f-a3bf-460d-a241-870f183bf696
+- 2026-12-23T07:25:35.484Z · +9909470 ms · cycle 12 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fdac135f-a3bf-460d-a241-870f183bf696
+- 2026-12-23T07:25:38.515Z · +9912500 ms · cycle 12 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fdac135f-a3bf-460d-a241-870f183bf696
+- 2026-12-23T07:26:07.336Z · +9941322 ms · cycle 12 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-5dccad86-d702-42d4-a348-f84bbdad3e23
+- 2026-12-23T07:26:10.238Z · +9944224 ms · cycle 12 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-b89a42ed-10ed-4de0-97a8-f54310493625
+- 2026-12-23T07:26:10.246Z · +9944231 ms · cycle 12 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-b89a42ed-10ed-4de0-97a8-f54310493625
+- 2026-12-23T07:26:10.255Z · +9944241 ms · cycle 12 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-b89a42ed-10ed-4de0-97a8-f54310493625
+- 2026-12-23T07:26:16.407Z · +9950392 ms · cycle 12 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-b89a42ed-10ed-4de0-97a8-f54310493625
+- 2026-12-23T07:26:19.849Z · +9953834 ms · cycle 12 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-b89a42ed-10ed-4de0-97a8-f54310493625
+- 2026-12-23T07:26:28.222Z · +9962207 ms · cycle 12 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-ea0661da-2b7e-42c4-b5d6-0f0d0284a574
+- 2026-12-23T07:26:28.272Z · +9962258 ms · cycle 12 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-fdac135f-a3bf-460d-a241-870f183bf696
+- 2026-12-23T07:26:28.281Z · +9962267 ms · cycle 12 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-b89a42ed-10ed-4de0-97a8-f54310493625
+- 2026-12-23T07:26:28.319Z · +9962305 ms · cycle 12 · idle waiting
+- 2026-12-23T07:36:28.342Z · +10562328 ms · cycle 12 · idle complete
+- 2026-12-23T07:36:28.390Z · +10562375 ms · cycle 13 · discovery started
+- 2026-12-23T07:36:30.788Z · +10564773 ms · cycle 13 · discovery truncated
+- 2026-12-23T07:36:33.595Z · +10567580 ms · cycle 13 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T07:36:36.894Z · +10570879 ms · cycle 13 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-481a6b06-3f03-4e9a-aa62-64a214d04587
+- 2026-12-23T07:36:36.945Z · +10570930 ms · cycle 13 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-481a6b06-3f03-4e9a-aa62-64a214d04587
+- 2026-12-23T07:36:36.954Z · +10570940 ms · cycle 13 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-481a6b06-3f03-4e9a-aa62-64a214d04587
+- 2026-12-23T07:36:41.113Z · +10575098 ms · cycle 13 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-481a6b06-3f03-4e9a-aa62-64a214d04587
+- 2026-12-23T07:36:44.376Z · +10578362 ms · cycle 13 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-481a6b06-3f03-4e9a-aa62-64a214d04587
+- 2026-12-23T07:36:47.543Z · +10581529 ms · cycle 13 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-fd221466-bb32-48d2-a052-b9cd062b621c
+- 2026-12-23T07:36:47.553Z · +10581539 ms · cycle 13 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-fd221466-bb32-48d2-a052-b9cd062b621c
+- 2026-12-23T07:36:47.564Z · +10581549 ms · cycle 13 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-fd221466-bb32-48d2-a052-b9cd062b621c
+- 2026-12-23T07:36:51.607Z · +10585592 ms · cycle 13 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-fd221466-bb32-48d2-a052-b9cd062b621c
+- 2026-12-23T07:36:54.821Z · +10588807 ms · cycle 13 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-fd221466-bb32-48d2-a052-b9cd062b621c
+- 2026-12-23T07:36:57.736Z · +10591722 ms · cycle 13 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2ee04e28-2961-4238-afe7-eaaccc8dd4a2
+- 2026-12-23T07:36:57.790Z · +10591776 ms · cycle 13 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2ee04e28-2961-4238-afe7-eaaccc8dd4a2
+- 2026-12-23T07:37:01.898Z · +10595883 ms · cycle 13 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2ee04e28-2961-4238-afe7-eaaccc8dd4a2
+- 2026-12-23T07:37:05.773Z · +10599759 ms · cycle 13 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2ee04e28-2961-4238-afe7-eaaccc8dd4a2
+- 2026-12-23T07:37:08.836Z · +10602821 ms · cycle 13 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2ee04e28-2961-4238-afe7-eaaccc8dd4a2
+- 2026-12-23T07:37:37.377Z · +10631362 ms · cycle 13 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-c81bcd6c-e73e-456f-ab49-0cb8b98e5c14
+- 2026-12-23T07:37:44.712Z · +10638697 ms · cycle 13 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-481a6b06-3f03-4e9a-aa62-64a214d04587
+- 2026-12-23T07:37:44.720Z · +10638705 ms · cycle 13 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-fd221466-bb32-48d2-a052-b9cd062b621c
+- 2026-12-23T07:37:44.728Z · +10638713 ms · cycle 13 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2ee04e28-2961-4238-afe7-eaaccc8dd4a2
+- 2026-12-23T07:37:44.761Z · +10638747 ms · cycle 13 · idle waiting
+- 2026-12-23T07:47:44.784Z · +11238770 ms · cycle 13 · idle complete
+- 2026-12-23T07:47:44.789Z · +11238775 ms · cycle 14 · discovery started
+- 2026-12-23T07:47:46.888Z · +11240874 ms · cycle 14 · discovery truncated
+- 2026-12-23T07:47:49.981Z · +11243966 ms · cycle 14 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T07:47:53.275Z · +11247260 ms · cycle 14 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4672fb-8e1b-4448-af3e-eddda9bb4a21
+- 2026-12-23T07:47:53.284Z · +11247269 ms · cycle 14 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4672fb-8e1b-4448-af3e-eddda9bb4a21
+- 2026-12-23T07:47:53.292Z · +11247278 ms · cycle 14 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4672fb-8e1b-4448-af3e-eddda9bb4a21
+- 2026-12-23T07:47:57.237Z · +11251223 ms · cycle 14 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4672fb-8e1b-4448-af3e-eddda9bb4a21
+- 2026-12-23T07:48:00.499Z · +11254485 ms · cycle 14 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4672fb-8e1b-4448-af3e-eddda9bb4a21
+- 2026-12-23T07:48:03.778Z · +11257763 ms · cycle 14 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-9fa6f7b4-e7f6-4b83-9e4e-1af4ddcf5d17
+- 2026-12-23T07:48:03.787Z · +11257773 ms · cycle 14 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-9fa6f7b4-e7f6-4b83-9e4e-1af4ddcf5d17
+- 2026-12-23T07:48:03.797Z · +11257782 ms · cycle 14 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-9fa6f7b4-e7f6-4b83-9e4e-1af4ddcf5d17
+- 2026-12-23T07:48:08.313Z · +11262299 ms · cycle 14 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-9fa6f7b4-e7f6-4b83-9e4e-1af4ddcf5d17
+- 2026-12-23T07:48:11.432Z · +11265418 ms · cycle 14 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-9fa6f7b4-e7f6-4b83-9e4e-1af4ddcf5d17
+- 2026-12-23T07:48:14.472Z · +11268458 ms · cycle 14 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-5f92ff3e-7a29-4745-ba7d-2aa66541a783
+- 2026-12-23T07:48:14.480Z · +11268466 ms · cycle 14 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-5f92ff3e-7a29-4745-ba7d-2aa66541a783
+- 2026-12-23T07:48:14.490Z · +11268476 ms · cycle 14 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-5f92ff3e-7a29-4745-ba7d-2aa66541a783
+- 2026-12-23T07:48:18.502Z · +11272488 ms · cycle 14 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-5f92ff3e-7a29-4745-ba7d-2aa66541a783
+- 2026-12-23T07:48:21.672Z · +11275658 ms · cycle 14 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-5f92ff3e-7a29-4745-ba7d-2aa66541a783
+- 2026-12-23T07:48:29.038Z · +11283023 ms · cycle 14 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4672fb-8e1b-4448-af3e-eddda9bb4a21
+- 2026-12-23T07:48:29.089Z · +11283075 ms · cycle 14 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-9fa6f7b4-e7f6-4b83-9e4e-1af4ddcf5d17
+- 2026-12-23T07:48:29.098Z · +11283084 ms · cycle 14 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-5f92ff3e-7a29-4745-ba7d-2aa66541a783
+- 2026-12-23T07:48:29.135Z · +11283121 ms · cycle 14 · idle waiting
+- 2026-12-23T07:58:29.154Z · +11883140 ms · cycle 14 · idle complete
+- 2026-12-23T07:58:29.156Z · +11883142 ms · cycle 15 · discovery started
+- 2026-12-23T07:58:31.442Z · +11885427 ms · cycle 15 · discovery truncated
+- 2026-12-23T07:58:34.098Z · +11888083 ms · cycle 15 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T07:58:37.325Z · +11891311 ms · cycle 15 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-c49ad330-7fa3-43f2-baa4-e9b64504402e
+- 2026-12-23T07:58:37.333Z · +11891319 ms · cycle 15 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-c49ad330-7fa3-43f2-baa4-e9b64504402e
+- 2026-12-23T07:58:41.441Z · +11895426 ms · cycle 15 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-c49ad330-7fa3-43f2-baa4-e9b64504402e
+- 2026-12-23T07:58:45.434Z · +11899419 ms · cycle 15 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-c49ad330-7fa3-43f2-baa4-e9b64504402e
+- 2026-12-23T07:58:48.513Z · +11902499 ms · cycle 15 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-c49ad330-7fa3-43f2-baa4-e9b64504402e
+- 2026-12-23T07:59:18.595Z · +11932580 ms · cycle 15 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-e5c8e4fa-fc93-4dbb-b57d-cc8a776fa299
+- 2026-12-23T07:59:21.671Z · +11935657 ms · cycle 15 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-82eb582d-6254-460f-891b-965f721a2c40
+- 2026-12-23T07:59:21.678Z · +11935664 ms · cycle 15 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-82eb582d-6254-460f-891b-965f721a2c40
+- 2026-12-23T07:59:21.686Z · +11935672 ms · cycle 15 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-82eb582d-6254-460f-891b-965f721a2c40
+- 2026-12-23T07:59:25.741Z · +11939726 ms · cycle 15 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-82eb582d-6254-460f-891b-965f721a2c40
+- 2026-12-23T07:59:29.147Z · +11943132 ms · cycle 15 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-82eb582d-6254-460f-891b-965f721a2c40
+- 2026-12-23T07:59:32.369Z · +11946355 ms · cycle 15 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-82652ca3-51f6-4825-a5e8-fbeccb7adadf
+- 2026-12-23T07:59:32.378Z · +11946364 ms · cycle 15 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-82652ca3-51f6-4825-a5e8-fbeccb7adadf
+- 2026-12-23T07:59:32.388Z · +11946373 ms · cycle 15 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-82652ca3-51f6-4825-a5e8-fbeccb7adadf
+- 2026-12-23T07:59:37.009Z · +11950994 ms · cycle 15 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-82652ca3-51f6-4825-a5e8-fbeccb7adadf
+- 2026-12-23T07:59:40.373Z · +11954359 ms · cycle 15 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-82652ca3-51f6-4825-a5e8-fbeccb7adadf
+- 2026-12-23T07:59:47.780Z · +11961766 ms · cycle 15 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-c49ad330-7fa3-43f2-baa4-e9b64504402e
+- 2026-12-23T07:59:47.789Z · +11961774 ms · cycle 15 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-82eb582d-6254-460f-891b-965f721a2c40
+- 2026-12-23T07:59:47.797Z · +11961782 ms · cycle 15 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-82652ca3-51f6-4825-a5e8-fbeccb7adadf
+- 2026-12-23T07:59:47.831Z · +11961817 ms · cycle 15 · idle waiting
+- 2026-12-23T08:09:47.849Z · +12561834 ms · cycle 15 · idle complete
+- 2026-12-23T08:09:47.853Z · +12561839 ms · cycle 16 · discovery started
+- 2026-12-23T08:09:50.094Z · +12564080 ms · cycle 16 · discovery truncated
+- 2026-12-23T08:09:53.232Z · +12567218 ms · cycle 16 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T08:09:56.581Z · +12570567 ms · cycle 16 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-810d57f4-0456-4bc4-9a36-c030982d2605
+- 2026-12-23T08:09:56.585Z · +12570571 ms · cycle 16 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-810d57f4-0456-4bc4-9a36-c030982d2605
+- 2026-12-23T08:09:56.591Z · +12570576 ms · cycle 16 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-810d57f4-0456-4bc4-9a36-c030982d2605
+- 2026-12-23T08:10:00.555Z · +12574540 ms · cycle 16 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-810d57f4-0456-4bc4-9a36-c030982d2605
+- 2026-12-23T08:10:03.701Z · +12577687 ms · cycle 16 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-810d57f4-0456-4bc4-9a36-c030982d2605
+- 2026-12-23T08:10:06.819Z · +12580805 ms · cycle 16 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-dd0208ee-bb3a-437c-92dc-2ab2716a8176
+- 2026-12-23T08:10:06.827Z · +12580812 ms · cycle 16 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-dd0208ee-bb3a-437c-92dc-2ab2716a8176
+- 2026-12-23T08:10:10.929Z · +12584914 ms · cycle 16 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-dd0208ee-bb3a-437c-92dc-2ab2716a8176
+- 2026-12-23T08:10:15.127Z · +12589112 ms · cycle 16 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-dd0208ee-bb3a-437c-92dc-2ab2716a8176
+- 2026-12-23T08:10:18.259Z · +12592244 ms · cycle 16 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-dd0208ee-bb3a-437c-92dc-2ab2716a8176
+- 2026-12-23T08:10:46.796Z · +12620782 ms · cycle 16 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-7dda8321-af19-4923-b25f-b87a8b5637f1
+- 2026-12-23T08:10:49.808Z · +12623794 ms · cycle 16 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-95362974-1f3e-4e5e-a4e5-0ed6713ae4da
+- 2026-12-23T08:10:49.817Z · +12623803 ms · cycle 16 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-95362974-1f3e-4e5e-a4e5-0ed6713ae4da
+- 2026-12-23T08:10:49.827Z · +12623812 ms · cycle 16 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-95362974-1f3e-4e5e-a4e5-0ed6713ae4da
+- 2026-12-23T08:10:53.922Z · +12627908 ms · cycle 16 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-95362974-1f3e-4e5e-a4e5-0ed6713ae4da
+- 2026-12-23T08:10:57.008Z · +12630993 ms · cycle 16 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-95362974-1f3e-4e5e-a4e5-0ed6713ae4da
+- 2026-12-23T08:11:04.333Z · +12638319 ms · cycle 16 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-810d57f4-0456-4bc4-9a36-c030982d2605
+- 2026-12-23T08:11:04.337Z · +12638323 ms · cycle 16 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-dd0208ee-bb3a-437c-92dc-2ab2716a8176
+- 2026-12-23T08:11:04.341Z · +12638327 ms · cycle 16 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-95362974-1f3e-4e5e-a4e5-0ed6713ae4da
+- 2026-12-23T08:11:04.359Z · +12638345 ms · cycle 16 · idle waiting
+- 2026-12-23T08:21:04.373Z · +13238358 ms · cycle 16 · idle complete
+- 2026-12-23T08:21:04.377Z · +13238363 ms · cycle 17 · discovery started
+- 2026-12-23T08:21:06.357Z · +13240342 ms · cycle 17 · discovery truncated
+- 2026-12-23T08:21:08.814Z · +13242800 ms · cycle 17 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T08:21:11.966Z · +13245951 ms · cycle 17 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eefc0db0-d4d9-43a7-bc11-5545baf346a0
+- 2026-12-23T08:21:11.975Z · +13245961 ms · cycle 17 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eefc0db0-d4d9-43a7-bc11-5545baf346a0
+- 2026-12-23T08:21:11.985Z · +13245970 ms · cycle 17 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eefc0db0-d4d9-43a7-bc11-5545baf346a0
+- 2026-12-23T08:21:15.871Z · +13249857 ms · cycle 17 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eefc0db0-d4d9-43a7-bc11-5545baf346a0
+- 2026-12-23T08:21:19.008Z · +13252993 ms · cycle 17 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eefc0db0-d4d9-43a7-bc11-5545baf346a0
+- 2026-12-23T08:21:22.034Z · +13256020 ms · cycle 17 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6255979a-0f5f-4a81-b475-24abe7776374
+- 2026-12-23T08:21:22.043Z · +13256029 ms · cycle 17 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6255979a-0f5f-4a81-b475-24abe7776374
+- 2026-12-23T08:21:22.052Z · +13256037 ms · cycle 17 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6255979a-0f5f-4a81-b475-24abe7776374
+- 2026-12-23T08:21:26.224Z · +13260209 ms · cycle 17 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6255979a-0f5f-4a81-b475-24abe7776374
+- 2026-12-23T08:21:29.518Z · +13263504 ms · cycle 17 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6255979a-0f5f-4a81-b475-24abe7776374
+- 2026-12-23T08:21:32.495Z · +13266481 ms · cycle 17 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-e560778e-9b55-4236-b6fa-f07b763e35fa
+- 2026-12-23T08:21:32.503Z · +13266488 ms · cycle 17 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-e560778e-9b55-4236-b6fa-f07b763e35fa
+- 2026-12-23T08:21:36.529Z · +13270515 ms · cycle 17 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-e560778e-9b55-4236-b6fa-f07b763e35fa
+- 2026-12-23T08:21:40.408Z · +13274393 ms · cycle 17 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-e560778e-9b55-4236-b6fa-f07b763e35fa
+- 2026-12-23T08:21:43.393Z · +13277378 ms · cycle 17 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-e560778e-9b55-4236-b6fa-f07b763e35fa
+- 2026-12-23T08:22:12.752Z · +13306737 ms · cycle 17 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-b326a445-0195-4cc6-b9bb-6b485145de99
+- 2026-12-23T08:22:19.408Z · +13313393 ms · cycle 17 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-eefc0db0-d4d9-43a7-bc11-5545baf346a0
+- 2026-12-23T08:22:19.417Z · +13313403 ms · cycle 17 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6255979a-0f5f-4a81-b475-24abe7776374
+- 2026-12-23T08:22:19.426Z · +13313411 ms · cycle 17 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-e560778e-9b55-4236-b6fa-f07b763e35fa
+- 2026-12-23T08:22:19.462Z · +13313448 ms · cycle 17 · idle waiting
+- 2026-12-23T08:32:19.485Z · +13913471 ms · cycle 17 · idle complete
+- 2026-12-23T08:32:19.487Z · +13913473 ms · cycle 18 · discovery started
+- 2026-12-23T08:32:21.492Z · +13915478 ms · cycle 18 · discovery truncated
+- 2026-12-23T08:32:23.955Z · +13917940 ms · cycle 18 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T08:32:27.087Z · +13921073 ms · cycle 18 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2173ec8a-dc54-4598-a1f4-bd5919111a7f
+- 2026-12-23T08:32:27.091Z · +13921077 ms · cycle 18 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2173ec8a-dc54-4598-a1f4-bd5919111a7f
+- 2026-12-23T08:32:27.096Z · +13921082 ms · cycle 18 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2173ec8a-dc54-4598-a1f4-bd5919111a7f
+- 2026-12-23T08:32:31.086Z · +13925071 ms · cycle 18 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2173ec8a-dc54-4598-a1f4-bd5919111a7f
+- 2026-12-23T08:32:34.662Z · +13928647 ms · cycle 18 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2173ec8a-dc54-4598-a1f4-bd5919111a7f
+- 2026-12-23T08:32:37.678Z · +13931663 ms · cycle 18 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2ac95018-7c82-4d66-b95d-84f2737b9054
+- 2026-12-23T08:32:37.685Z · +13931671 ms · cycle 18 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2ac95018-7c82-4d66-b95d-84f2737b9054
+- 2026-12-23T08:32:37.695Z · +13931680 ms · cycle 18 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2ac95018-7c82-4d66-b95d-84f2737b9054
+- 2026-12-23T08:32:41.607Z · +13935593 ms · cycle 18 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2ac95018-7c82-4d66-b95d-84f2737b9054
+- 2026-12-23T08:32:44.703Z · +13938689 ms · cycle 18 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2ac95018-7c82-4d66-b95d-84f2737b9054
+- 2026-12-23T08:32:48.172Z · +13942158 ms · cycle 18 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3257a2b4-3232-44bc-b74a-c0a13d2c3e66
+- 2026-12-23T08:32:48.176Z · +13942162 ms · cycle 18 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3257a2b4-3232-44bc-b74a-c0a13d2c3e66
+- 2026-12-23T08:32:48.181Z · +13942167 ms · cycle 18 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3257a2b4-3232-44bc-b74a-c0a13d2c3e66
+- 2026-12-23T08:32:52.037Z · +13946023 ms · cycle 18 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3257a2b4-3232-44bc-b74a-c0a13d2c3e66
+- 2026-12-23T08:32:55.085Z · +13949070 ms · cycle 18 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3257a2b4-3232-44bc-b74a-c0a13d2c3e66
+- 2026-12-23T08:33:01.443Z · +13955428 ms · cycle 18 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-2173ec8a-dc54-4598-a1f4-bd5919111a7f
+- 2026-12-23T08:33:01.452Z · +13955438 ms · cycle 18 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-2ac95018-7c82-4d66-b95d-84f2737b9054
+- 2026-12-23T08:33:01.460Z · +13955446 ms · cycle 18 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3257a2b4-3232-44bc-b74a-c0a13d2c3e66
+- 2026-12-23T08:33:01.496Z · +13955482 ms · cycle 18 · idle waiting
+- 2026-12-23T08:43:01.518Z · +14555504 ms · cycle 18 · idle complete
+- 2026-12-23T08:43:01.521Z · +14555506 ms · cycle 19 · discovery started
+- 2026-12-23T08:43:03.784Z · +14557770 ms · cycle 19 · discovery truncated
+- 2026-12-23T08:43:06.392Z · +14560378 ms · cycle 19 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T08:43:11.198Z · +14565184 ms · cycle 19 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b6a08457-7b2b-4f9e-a27b-d1c24a0ad339
+- 2026-12-23T08:43:11.209Z · +14565194 ms · cycle 19 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b6a08457-7b2b-4f9e-a27b-d1c24a0ad339
+- 2026-12-23T08:43:15.331Z · +14569317 ms · cycle 19 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b6a08457-7b2b-4f9e-a27b-d1c24a0ad339
+- 2026-12-23T08:43:19.520Z · +14573505 ms · cycle 19 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b6a08457-7b2b-4f9e-a27b-d1c24a0ad339
+- 2026-12-23T08:43:23.179Z · +14577165 ms · cycle 19 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b6a08457-7b2b-4f9e-a27b-d1c24a0ad339
+- 2026-12-23T08:43:52.652Z · +14606638 ms · cycle 19 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-6873bd8b-feae-42b6-b900-3ca6263e8244
+- 2026-12-23T08:43:55.650Z · +14609636 ms · cycle 19 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-66f76b3e-9de9-4a75-8690-c98ab4c87152
+- 2026-12-23T08:43:55.658Z · +14609644 ms · cycle 19 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-66f76b3e-9de9-4a75-8690-c98ab4c87152
+- 2026-12-23T08:43:55.667Z · +14609653 ms · cycle 19 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-66f76b3e-9de9-4a75-8690-c98ab4c87152
+- 2026-12-23T08:44:00.094Z · +14614079 ms · cycle 19 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-66f76b3e-9de9-4a75-8690-c98ab4c87152
+- 2026-12-23T08:44:03.693Z · +14617678 ms · cycle 19 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-66f76b3e-9de9-4a75-8690-c98ab4c87152
+- 2026-12-23T08:44:07.653Z · +14621639 ms · cycle 19 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e4434dbf-5305-422a-a342-96f62c94bddf
+- 2026-12-23T08:44:07.662Z · +14621648 ms · cycle 19 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e4434dbf-5305-422a-a342-96f62c94bddf
+- 2026-12-23T08:44:07.672Z · +14621657 ms · cycle 19 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e4434dbf-5305-422a-a342-96f62c94bddf
+- 2026-12-23T08:44:12.310Z · +14626296 ms · cycle 19 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e4434dbf-5305-422a-a342-96f62c94bddf
+- 2026-12-23T08:44:15.361Z · +14629347 ms · cycle 19 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e4434dbf-5305-422a-a342-96f62c94bddf
+- 2026-12-23T08:44:22.238Z · +14636223 ms · cycle 19 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b6a08457-7b2b-4f9e-a27b-d1c24a0ad339
+- 2026-12-23T08:44:22.246Z · +14636232 ms · cycle 19 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-66f76b3e-9de9-4a75-8690-c98ab4c87152
+- 2026-12-23T08:44:22.255Z · +14636241 ms · cycle 19 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e4434dbf-5305-422a-a342-96f62c94bddf
+- 2026-12-23T08:44:22.294Z · +14636280 ms · cycle 19 · idle waiting
+- 2026-12-23T08:54:22.318Z · +15236304 ms · cycle 19 · idle complete
+- 2026-12-23T08:54:22.322Z · +15236308 ms · cycle 20 · discovery started
+- 2026-12-23T08:54:24.377Z · +15238363 ms · cycle 20 · discovery truncated
+- 2026-12-23T08:54:27.006Z · +15240992 ms · cycle 20 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T08:54:30.260Z · +15244246 ms · cycle 20 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1ce9ef39-5ee1-45dd-b560-18a9ddc4a188
+- 2026-12-23T08:54:30.269Z · +15244255 ms · cycle 20 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1ce9ef39-5ee1-45dd-b560-18a9ddc4a188
+- 2026-12-23T08:54:30.278Z · +15244264 ms · cycle 20 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1ce9ef39-5ee1-45dd-b560-18a9ddc4a188
+- 2026-12-23T08:54:34.242Z · +15248228 ms · cycle 20 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1ce9ef39-5ee1-45dd-b560-18a9ddc4a188
+- 2026-12-23T08:54:37.467Z · +15251452 ms · cycle 20 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1ce9ef39-5ee1-45dd-b560-18a9ddc4a188
+- 2026-12-23T08:54:40.519Z · +15254505 ms · cycle 20 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6faa02a5-f4c9-4ec7-ab47-faa7d6d91a64
+- 2026-12-23T08:54:40.572Z · +15254557 ms · cycle 20 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6faa02a5-f4c9-4ec7-ab47-faa7d6d91a64
+- 2026-12-23T08:54:44.992Z · +15258977 ms · cycle 20 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6faa02a5-f4c9-4ec7-ab47-faa7d6d91a64
+- 2026-12-23T08:54:49.040Z · +15263026 ms · cycle 20 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6faa02a5-f4c9-4ec7-ab47-faa7d6d91a64
+- 2026-12-23T08:54:52.884Z · +15266869 ms · cycle 20 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6faa02a5-f4c9-4ec7-ab47-faa7d6d91a64
+- 2026-12-23T08:55:29.036Z · +15303022 ms · cycle 20 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-4cf2f728-9711-4bef-a18c-2eb3afae1688
+- 2026-12-23T08:55:31.987Z · +15305973 ms · cycle 20 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-c163b64f-c5f6-4d41-863b-f9a02f4a42d6
+- 2026-12-23T08:55:32.039Z · +15306025 ms · cycle 20 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-c163b64f-c5f6-4d41-863b-f9a02f4a42d6
+- 2026-12-23T08:55:32.048Z · +15306034 ms · cycle 20 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-c163b64f-c5f6-4d41-863b-f9a02f4a42d6
+- 2026-12-23T08:55:36.160Z · +15310146 ms · cycle 20 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-c163b64f-c5f6-4d41-863b-f9a02f4a42d6
+- 2026-12-23T08:55:39.159Z · +15313145 ms · cycle 20 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-c163b64f-c5f6-4d41-863b-f9a02f4a42d6
+- 2026-12-23T08:55:45.744Z · +15319730 ms · cycle 20 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1ce9ef39-5ee1-45dd-b560-18a9ddc4a188
+- 2026-12-23T08:55:45.751Z · +15319737 ms · cycle 20 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6faa02a5-f4c9-4ec7-ab47-faa7d6d91a64
+- 2026-12-23T08:55:45.760Z · +15319745 ms · cycle 20 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-c163b64f-c5f6-4d41-863b-f9a02f4a42d6
+- 2026-12-23T08:55:45.796Z · +15319782 ms · cycle 20 · idle waiting
+- 2026-12-23T09:05:45.816Z · +15919802 ms · cycle 20 · idle complete
+- 2026-12-23T09:05:45.822Z · +15919807 ms · cycle 21 · discovery started
+- 2026-12-23T09:05:48.179Z · +15922164 ms · cycle 21 · discovery truncated
+- 2026-12-23T09:05:50.784Z · +15924770 ms · cycle 21 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T09:05:54.045Z · +15928030 ms · cycle 21 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-58cc0f37-34da-4197-9491-fc5161220035
+- 2026-12-23T09:05:54.053Z · +15928038 ms · cycle 21 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-58cc0f37-34da-4197-9491-fc5161220035
+- 2026-12-23T09:05:54.061Z · +15928047 ms · cycle 21 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-58cc0f37-34da-4197-9491-fc5161220035
+- 2026-12-23T09:05:57.954Z · +15931940 ms · cycle 21 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-58cc0f37-34da-4197-9491-fc5161220035
+- 2026-12-23T09:06:01.100Z · +15935086 ms · cycle 21 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-58cc0f37-34da-4197-9491-fc5161220035
+- 2026-12-23T09:06:04.131Z · +15938116 ms · cycle 21 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-cd9e2c56-a007-44eb-bda0-e6ed8ee821ee
+- 2026-12-23T09:06:04.139Z · +15938124 ms · cycle 21 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-cd9e2c56-a007-44eb-bda0-e6ed8ee821ee
+- 2026-12-23T09:06:04.148Z · +15938133 ms · cycle 21 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-cd9e2c56-a007-44eb-bda0-e6ed8ee821ee
+- 2026-12-23T09:06:08.200Z · +15942185 ms · cycle 21 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-cd9e2c56-a007-44eb-bda0-e6ed8ee821ee
+- 2026-12-23T09:06:11.255Z · +15945241 ms · cycle 21 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-cd9e2c56-a007-44eb-bda0-e6ed8ee821ee
+- 2026-12-23T09:06:14.376Z · +15948362 ms · cycle 21 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b2dc8793-0ce9-4d1f-9455-565365d9e05d
+- 2026-12-23T09:06:14.385Z · +15948371 ms · cycle 21 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b2dc8793-0ce9-4d1f-9455-565365d9e05d
+- 2026-12-23T09:06:18.489Z · +15952474 ms · cycle 21 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b2dc8793-0ce9-4d1f-9455-565365d9e05d
+- 2026-12-23T09:06:22.602Z · +15956587 ms · cycle 21 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b2dc8793-0ce9-4d1f-9455-565365d9e05d
+- 2026-12-23T09:06:25.614Z · +15959599 ms · cycle 21 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b2dc8793-0ce9-4d1f-9455-565365d9e05d
+- 2026-12-23T09:06:53.843Z · +15987828 ms · cycle 21 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-e30d3c9b-b87b-49e5-826a-e9daf15b3f94
+- 2026-12-23T09:07:00.435Z · +15994421 ms · cycle 21 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-58cc0f37-34da-4197-9491-fc5161220035
+- 2026-12-23T09:07:00.444Z · +15994430 ms · cycle 21 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-cd9e2c56-a007-44eb-bda0-e6ed8ee821ee
+- 2026-12-23T09:07:00.452Z · +15994438 ms · cycle 21 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-b2dc8793-0ce9-4d1f-9455-565365d9e05d
+- 2026-12-23T09:07:00.488Z · +15994474 ms · cycle 21 · idle waiting
+- 2026-12-23T09:17:00.508Z · +16594494 ms · cycle 21 · idle complete
+- 2026-12-23T09:17:00.513Z · +16594498 ms · cycle 22 · discovery started
+- 2026-12-23T09:17:02.639Z · +16596625 ms · cycle 22 · discovery truncated
+- 2026-12-23T09:17:05.408Z · +16599394 ms · cycle 22 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T09:17:08.415Z · +16602400 ms · cycle 22 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-4a81392a-2795-4c63-9097-916e0d50a28b
+- 2026-12-23T09:17:08.472Z · +16602458 ms · cycle 22 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-4a81392a-2795-4c63-9097-916e0d50a28b
+- 2026-12-23T09:17:08.481Z · +16602467 ms · cycle 22 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-4a81392a-2795-4c63-9097-916e0d50a28b
+- 2026-12-23T09:17:12.465Z · +16606450 ms · cycle 22 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-4a81392a-2795-4c63-9097-916e0d50a28b
+- 2026-12-23T09:17:15.560Z · +16609545 ms · cycle 22 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-4a81392a-2795-4c63-9097-916e0d50a28b
+- 2026-12-23T09:17:18.565Z · +16612551 ms · cycle 22 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-7000b27d-9e78-4599-984c-37aadeb9a925
+- 2026-12-23T09:17:18.574Z · +16612559 ms · cycle 22 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-7000b27d-9e78-4599-984c-37aadeb9a925
+- 2026-12-23T09:17:18.583Z · +16612569 ms · cycle 22 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-7000b27d-9e78-4599-984c-37aadeb9a925
+- 2026-12-23T09:17:22.505Z · +16616491 ms · cycle 22 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-7000b27d-9e78-4599-984c-37aadeb9a925
+- 2026-12-23T09:17:25.451Z · +16619437 ms · cycle 22 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-7000b27d-9e78-4599-984c-37aadeb9a925
+- 2026-12-23T09:17:28.692Z · +16622678 ms · cycle 22 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3888ed99-dcbb-4e29-afc6-40260d187e85
+- 2026-12-23T09:17:28.701Z · +16622687 ms · cycle 22 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3888ed99-dcbb-4e29-afc6-40260d187e85
+- 2026-12-23T09:17:28.710Z · +16622695 ms · cycle 22 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3888ed99-dcbb-4e29-afc6-40260d187e85
+- 2026-12-23T09:17:32.670Z · +16626656 ms · cycle 22 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3888ed99-dcbb-4e29-afc6-40260d187e85
+- 2026-12-23T09:17:35.739Z · +16629725 ms · cycle 22 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3888ed99-dcbb-4e29-afc6-40260d187e85
+- 2026-12-23T09:17:42.225Z · +16636211 ms · cycle 22 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-4a81392a-2795-4c63-9097-916e0d50a28b
+- 2026-12-23T09:17:42.289Z · +16636274 ms · cycle 22 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-7000b27d-9e78-4599-984c-37aadeb9a925
+- 2026-12-23T09:17:42.297Z · +16636283 ms · cycle 22 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-3888ed99-dcbb-4e29-afc6-40260d187e85
+- 2026-12-23T09:17:42.332Z · +16636318 ms · cycle 22 · idle waiting
+- 2026-12-23T09:27:42.355Z · +17236340 ms · cycle 22 · idle complete
+- 2026-12-23T09:27:42.357Z · +17236342 ms · cycle 23 · discovery started
+- 2026-12-23T09:27:45.844Z · +17239829 ms · cycle 23 · discovery truncated
+- 2026-12-23T09:27:48.281Z · +17242267 ms · cycle 23 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T09:27:51.324Z · +17245309 ms · cycle 23 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6e9f6364-3202-487f-8f92-a34314c9ad89
+- 2026-12-23T09:27:51.328Z · +17245314 ms · cycle 23 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6e9f6364-3202-487f-8f92-a34314c9ad89
+- 2026-12-23T09:27:55.432Z · +17249418 ms · cycle 23 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6e9f6364-3202-487f-8f92-a34314c9ad89
+- 2026-12-23T09:27:59.258Z · +17253243 ms · cycle 23 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6e9f6364-3202-487f-8f92-a34314c9ad89
+- 2026-12-23T09:28:02.389Z · +17256374 ms · cycle 23 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6e9f6364-3202-487f-8f92-a34314c9ad89
+- 2026-12-23T09:28:32.425Z · +17286411 ms · cycle 23 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-dfdaf0b5-915b-4db9-b54d-1cc7601b5463
+- 2026-12-23T09:28:35.352Z · +17289337 ms · cycle 23 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4bab41-3535-40ef-87c6-9556c168f2c1
+- 2026-12-23T09:28:35.360Z · +17289345 ms · cycle 23 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4bab41-3535-40ef-87c6-9556c168f2c1
+- 2026-12-23T09:28:35.369Z · +17289354 ms · cycle 23 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4bab41-3535-40ef-87c6-9556c168f2c1
+- 2026-12-23T09:28:39.398Z · +17293383 ms · cycle 23 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4bab41-3535-40ef-87c6-9556c168f2c1
+- 2026-12-23T09:28:42.349Z · +17296334 ms · cycle 23 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4bab41-3535-40ef-87c6-9556c168f2c1
+- 2026-12-23T09:28:45.377Z · +17299363 ms · cycle 23 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e23b9fd3-55ef-447c-9e70-7ce50f0c11c5
+- 2026-12-23T09:28:45.381Z · +17299366 ms · cycle 23 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e23b9fd3-55ef-447c-9e70-7ce50f0c11c5
+- 2026-12-23T09:28:45.385Z · +17299371 ms · cycle 23 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e23b9fd3-55ef-447c-9e70-7ce50f0c11c5
+- 2026-12-23T09:28:49.285Z · +17303270 ms · cycle 23 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e23b9fd3-55ef-447c-9e70-7ce50f0c11c5
+- 2026-12-23T09:28:52.267Z · +17306252 ms · cycle 23 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e23b9fd3-55ef-447c-9e70-7ce50f0c11c5
+- 2026-12-23T09:28:58.843Z · +17312828 ms · cycle 23 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6e9f6364-3202-487f-8f92-a34314c9ad89
+- 2026-12-23T09:28:58.852Z · +17312837 ms · cycle 23 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1c4bab41-3535-40ef-87c6-9556c168f2c1
+- 2026-12-23T09:28:58.861Z · +17312847 ms · cycle 23 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-e23b9fd3-55ef-447c-9e70-7ce50f0c11c5
+- 2026-12-23T09:28:58.896Z · +17312882 ms · cycle 23 · idle waiting
+- 2026-12-23T09:38:58.920Z · +17912906 ms · cycle 23 · idle complete
+- 2026-12-23T09:38:58.927Z · +17912913 ms · cycle 24 · discovery started
+- 2026-12-23T09:39:01.069Z · +17915055 ms · cycle 24 · discovery truncated
+- 2026-12-23T09:39:03.685Z · +17917670 ms · cycle 24 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T09:39:06.581Z · +17920567 ms · cycle 24 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-dcc92edf-d2b5-476a-94c1-bafdc38381ff
+- 2026-12-23T09:39:06.593Z · +17920579 ms · cycle 24 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-dcc92edf-d2b5-476a-94c1-bafdc38381ff
+- 2026-12-23T09:39:06.607Z · +17920592 ms · cycle 24 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-dcc92edf-d2b5-476a-94c1-bafdc38381ff
+- 2026-12-23T09:39:10.714Z · +17924700 ms · cycle 24 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-dcc92edf-d2b5-476a-94c1-bafdc38381ff
+- 2026-12-23T09:39:13.759Z · +17927745 ms · cycle 24 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-dcc92edf-d2b5-476a-94c1-bafdc38381ff
+- 2026-12-23T09:39:17.251Z · +17931237 ms · cycle 24 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5bbb9abb-0840-421e-b734-a4a07840d15d
+- 2026-12-23T09:39:17.269Z · +17931254 ms · cycle 24 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5bbb9abb-0840-421e-b734-a4a07840d15d
+- 2026-12-23T09:39:21.316Z · +17935301 ms · cycle 24 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5bbb9abb-0840-421e-b734-a4a07840d15d
+- 2026-12-23T09:39:25.654Z · +17939639 ms · cycle 24 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5bbb9abb-0840-421e-b734-a4a07840d15d
+- 2026-12-23T09:39:28.727Z · +17942712 ms · cycle 24 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5bbb9abb-0840-421e-b734-a4a07840d15d
+- 2026-12-23T09:39:56.772Z · +17970758 ms · cycle 24 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-0e974b1f-3cd2-41f1-91ac-599c3b375297
+- 2026-12-23T09:40:00.183Z · +17974168 ms · cycle 24 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-731703ca-635d-483e-aa19-556120afef70
+- 2026-12-23T09:40:00.197Z · +17974182 ms · cycle 24 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-731703ca-635d-483e-aa19-556120afef70
+- 2026-12-23T09:40:00.211Z · +17974196 ms · cycle 24 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-731703ca-635d-483e-aa19-556120afef70
+- 2026-12-23T09:40:04.632Z · +17978617 ms · cycle 24 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-731703ca-635d-483e-aa19-556120afef70
+- 2026-12-23T09:40:07.759Z · +17981745 ms · cycle 24 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-731703ca-635d-483e-aa19-556120afef70
+- 2026-12-23T09:40:14.101Z · +17988086 ms · cycle 24 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-dcc92edf-d2b5-476a-94c1-bafdc38381ff
+- 2026-12-23T09:40:14.187Z · +17988172 ms · cycle 24 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-5bbb9abb-0840-421e-b734-a4a07840d15d
+- 2026-12-23T09:40:14.205Z · +17988191 ms · cycle 24 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-731703ca-635d-483e-aa19-556120afef70
+- 2026-12-23T09:40:14.285Z · +17988271 ms · cycle 24 · idle waiting
+- 2026-12-23T09:50:14.352Z · +18588338 ms · cycle 24 · idle complete
+- 2026-12-23T09:50:14.359Z · +18588344 ms · cycle 25 · discovery started
+- 2026-12-23T09:50:16.249Z · +18590235 ms · cycle 25 · discovery truncated
+- 2026-12-23T09:50:18.714Z · +18592699 ms · cycle 25 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T09:50:21.789Z · +18595774 ms · cycle 25 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-a150b838-b200-45cf-a765-47b05f59e0e7
+- 2026-12-23T09:50:21.802Z · +18595788 ms · cycle 25 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-a150b838-b200-45cf-a765-47b05f59e0e7
+- 2026-12-23T09:50:21.816Z · +18595801 ms · cycle 25 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-a150b838-b200-45cf-a765-47b05f59e0e7
+- 2026-12-23T09:50:25.834Z · +18599820 ms · cycle 25 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-a150b838-b200-45cf-a765-47b05f59e0e7
+- 2026-12-23T09:50:28.822Z · +18602807 ms · cycle 25 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-a150b838-b200-45cf-a765-47b05f59e0e7
+- 2026-12-23T09:50:32.014Z · +18605999 ms · cycle 25 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-7f6b6e49-a099-445c-a8bb-5fd975b46f5e
+- 2026-12-23T09:50:32.025Z · +18606011 ms · cycle 25 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-7f6b6e49-a099-445c-a8bb-5fd975b46f5e
+- 2026-12-23T09:50:32.043Z · +18606029 ms · cycle 25 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-7f6b6e49-a099-445c-a8bb-5fd975b46f5e
+- 2026-12-23T09:50:35.912Z · +18609898 ms · cycle 25 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-7f6b6e49-a099-445c-a8bb-5fd975b46f5e
+- 2026-12-23T09:50:39.034Z · +18613020 ms · cycle 25 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-7f6b6e49-a099-445c-a8bb-5fd975b46f5e
+- 2026-12-23T09:50:42.257Z · +18616243 ms · cycle 25 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2d40fc6c-c002-4832-a3fb-b323c44cc833
+- 2026-12-23T09:50:42.270Z · +18616255 ms · cycle 25 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2d40fc6c-c002-4832-a3fb-b323c44cc833
+- 2026-12-23T09:50:46.356Z · +18620341 ms · cycle 25 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2d40fc6c-c002-4832-a3fb-b323c44cc833
+- 2026-12-23T09:50:50.199Z · +18624184 ms · cycle 25 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2d40fc6c-c002-4832-a3fb-b323c44cc833
+- 2026-12-23T09:50:53.659Z · +18627644 ms · cycle 25 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2d40fc6c-c002-4832-a3fb-b323c44cc833
+- 2026-12-23T09:51:25.096Z · +18659081 ms · cycle 25 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-3c7a154c-ed3b-4fc2-bf3f-24390d65d1ce
+- 2026-12-23T09:51:31.803Z · +18665789 ms · cycle 25 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-a150b838-b200-45cf-a765-47b05f59e0e7
+- 2026-12-23T09:51:31.814Z · +18665800 ms · cycle 25 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-7f6b6e49-a099-445c-a8bb-5fd975b46f5e
+- 2026-12-23T09:51:31.827Z · +18665813 ms · cycle 25 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-2d40fc6c-c002-4832-a3fb-b323c44cc833
+- 2026-12-23T09:51:31.879Z · +18665864 ms · cycle 25 · idle waiting
+- 2026-12-23T10:01:31.907Z · +19265892 ms · cycle 25 · idle complete
+- 2026-12-23T10:01:31.915Z · +19265901 ms · cycle 26 · discovery started
+- 2026-12-23T10:01:34.251Z · +19268236 ms · cycle 26 · discovery truncated
+- 2026-12-23T10:01:38.972Z · +19272957 ms · cycle 26 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T10:01:41.946Z · +19275932 ms · cycle 26 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-33f713b9-3c2c-4eb3-9fe0-15042e5cfcab
+- 2026-12-23T10:01:41.961Z · +19275947 ms · cycle 26 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-33f713b9-3c2c-4eb3-9fe0-15042e5cfcab
+- 2026-12-23T10:01:41.977Z · +19275962 ms · cycle 26 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-33f713b9-3c2c-4eb3-9fe0-15042e5cfcab
+- 2026-12-23T10:01:45.819Z · +19279805 ms · cycle 26 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-33f713b9-3c2c-4eb3-9fe0-15042e5cfcab
+- 2026-12-23T10:01:48.929Z · +19282915 ms · cycle 26 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-33f713b9-3c2c-4eb3-9fe0-15042e5cfcab
+- 2026-12-23T10:01:52.089Z · +19286075 ms · cycle 26 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-096b423d-d59a-429d-b1ca-f2dbd5cb2550
+- 2026-12-23T10:01:52.102Z · +19286087 ms · cycle 26 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-096b423d-d59a-429d-b1ca-f2dbd5cb2550
+- 2026-12-23T10:01:52.115Z · +19286101 ms · cycle 26 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-096b423d-d59a-429d-b1ca-f2dbd5cb2550
+- 2026-12-23T10:01:57.218Z · +19291204 ms · cycle 26 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-096b423d-d59a-429d-b1ca-f2dbd5cb2550
+- 2026-12-23T10:02:00.265Z · +19294250 ms · cycle 26 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-096b423d-d59a-429d-b1ca-f2dbd5cb2550
+- 2026-12-23T10:02:03.263Z · +19297248 ms · cycle 26 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-81b19e0c-8798-4c94-a61d-972b774008e6
+- 2026-12-23T10:02:03.275Z · +19297261 ms · cycle 26 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-81b19e0c-8798-4c94-a61d-972b774008e6
+- 2026-12-23T10:02:03.289Z · +19297275 ms · cycle 26 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-81b19e0c-8798-4c94-a61d-972b774008e6
+- 2026-12-23T10:02:07.107Z · +19301092 ms · cycle 26 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-81b19e0c-8798-4c94-a61d-972b774008e6
+- 2026-12-23T10:02:10.367Z · +19304352 ms · cycle 26 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-81b19e0c-8798-4c94-a61d-972b774008e6
+- 2026-12-23T10:02:16.948Z · +19310934 ms · cycle 26 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-33f713b9-3c2c-4eb3-9fe0-15042e5cfcab
+- 2026-12-23T10:02:16.962Z · +19310948 ms · cycle 26 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-096b423d-d59a-429d-b1ca-f2dbd5cb2550
+- 2026-12-23T10:02:16.975Z · +19310961 ms · cycle 26 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-81b19e0c-8798-4c94-a61d-972b774008e6
+- 2026-12-23T10:02:17.033Z · +19311018 ms · cycle 26 · idle waiting
+- 2026-12-23T10:12:17.060Z · +19911046 ms · cycle 26 · idle complete
+- 2026-12-23T10:12:17.067Z · +19911052 ms · cycle 27 · discovery started
+- 2026-12-23T10:12:19.138Z · +19913123 ms · cycle 27 · discovery truncated
+- 2026-12-23T10:12:21.788Z · +19915773 ms · cycle 27 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T10:12:24.870Z · +19918855 ms · cycle 27 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-aeb84f6c-ffd0-4360-b0ca-fdc4eb4f0374
+- 2026-12-23T10:12:24.883Z · +19918868 ms · cycle 27 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-aeb84f6c-ffd0-4360-b0ca-fdc4eb4f0374
+- 2026-12-23T10:12:29.103Z · +19923089 ms · cycle 27 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-aeb84f6c-ffd0-4360-b0ca-fdc4eb4f0374
+- 2026-12-23T10:12:33.684Z · +19927670 ms · cycle 27 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-aeb84f6c-ffd0-4360-b0ca-fdc4eb4f0374
+- 2026-12-23T10:12:37.105Z · +19931090 ms · cycle 27 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-aeb84f6c-ffd0-4360-b0ca-fdc4eb4f0374
+- 2026-12-23T10:13:08.209Z · +19962195 ms · cycle 27 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-82af2699-a501-401d-b377-7ec42512cebb
+- 2026-12-23T10:13:12.190Z · +19966176 ms · cycle 27 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-65bc35e8-9558-4177-98e8-20d43140cf0d
+- 2026-12-23T10:13:12.207Z · +19966192 ms · cycle 27 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-65bc35e8-9558-4177-98e8-20d43140cf0d
+- 2026-12-23T10:13:12.226Z · +19966212 ms · cycle 27 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-65bc35e8-9558-4177-98e8-20d43140cf0d
+- 2026-12-23T10:13:19.187Z · +19973173 ms · cycle 27 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-65bc35e8-9558-4177-98e8-20d43140cf0d
+- 2026-12-23T10:13:32.697Z · +19986683 ms · cycle 27 · review changed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-65bc35e8-9558-4177-98e8-20d43140cf0d
+- 2026-12-23T10:13:35.809Z · +19989795 ms · cycle 27 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-d6c62d16-762e-4d47-a827-3295c4b5059c
+- 2026-12-23T10:13:35.829Z · +19989814 ms · cycle 27 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-d6c62d16-762e-4d47-a827-3295c4b5059c
+- 2026-12-23T10:13:35.848Z · +19989833 ms · cycle 27 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-d6c62d16-762e-4d47-a827-3295c4b5059c
+- 2026-12-23T10:13:39.989Z · +19993974 ms · cycle 27 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-d6c62d16-762e-4d47-a827-3295c4b5059c
+- 2026-12-23T10:13:43.148Z · +19997133 ms · cycle 27 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-d6c62d16-762e-4d47-a827-3295c4b5059c
+- 2026-12-23T10:13:48.369Z · +20002355 ms · cycle 27 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-aeb84f6c-ffd0-4360-b0ca-fdc4eb4f0374
+- 2026-12-23T10:13:48.381Z · +20002367 ms · cycle 27 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-d6c62d16-762e-4d47-a827-3295c4b5059c
+- 2026-12-23T10:13:48.435Z · +20002420 ms · cycle 27 · idle backoff
+- 2026-12-23T10:33:48.465Z · +21202451 ms · cycle 27 · idle complete
+- 2026-12-23T10:33:48.472Z · +21202458 ms · cycle 28 · discovery started
+- 2026-12-23T10:33:50.999Z · +21204984 ms · cycle 28 · discovery truncated
+- 2026-12-23T10:33:53.990Z · +21207975 ms · cycle 28 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T10:33:57.577Z · +21211563 ms · cycle 28 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1a8122f3-7ebc-44b1-9d7d-6983c89a982a
+- 2026-12-23T10:33:57.598Z · +21211584 ms · cycle 28 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1a8122f3-7ebc-44b1-9d7d-6983c89a982a
+- 2026-12-23T10:33:57.618Z · +21211604 ms · cycle 28 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1a8122f3-7ebc-44b1-9d7d-6983c89a982a
+- 2026-12-23T10:34:02.133Z · +21216119 ms · cycle 28 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1a8122f3-7ebc-44b1-9d7d-6983c89a982a
+- 2026-12-23T10:34:06.405Z · +21220391 ms · cycle 28 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1a8122f3-7ebc-44b1-9d7d-6983c89a982a
+- 2026-12-23T10:34:09.743Z · +21223728 ms · cycle 28 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-7cbb8321-b73b-4287-9c06-a3d5ab8e3a64
+- 2026-12-23T10:34:09.760Z · +21223745 ms · cycle 28 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-7cbb8321-b73b-4287-9c06-a3d5ab8e3a64
+- 2026-12-23T10:34:14.164Z · +21228150 ms · cycle 28 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-7cbb8321-b73b-4287-9c06-a3d5ab8e3a64
+- 2026-12-23T10:34:18.306Z · +21232291 ms · cycle 28 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-7cbb8321-b73b-4287-9c06-a3d5ab8e3a64
+- 2026-12-23T10:34:21.501Z · +21235487 ms · cycle 28 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-7cbb8321-b73b-4287-9c06-a3d5ab8e3a64
+- 2026-12-23T10:34:52.205Z · +21266190 ms · cycle 28 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-cb9b3190-9e60-4c27-972a-449b0432be3f
+- 2026-12-23T10:34:55.444Z · +21269430 ms · cycle 28 · selection refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1582fe40-47f7-4797-b711-ecae1179b3a1
+- 2026-12-23T10:34:55.457Z · +21269443 ms · cycle 28 · impact reused · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1582fe40-47f7-4797-b711-ecae1179b3a1
+- 2026-12-23T10:34:55.472Z · +21269457 ms · cycle 28 · contracts unavailable · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1582fe40-47f7-4797-b711-ecae1179b3a1
+- 2026-12-23T10:34:59.720Z · +21273706 ms · cycle 28 · checks refreshed · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1582fe40-47f7-4797-b711-ecae1179b3a1
+- 2026-12-23T10:35:03.318Z · +21277304 ms · cycle 28 · review INCOMPLETE · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1582fe40-47f7-4797-b711-ecae1179b3a1
+- 2026-12-23T10:35:10.294Z · +21284280 ms · cycle 28 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-1a8122f3-7ebc-44b1-9d7d-6983c89a982a
+- 2026-12-23T10:35:10.307Z · +21284293 ms · cycle 28 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-7cbb8321-b73b-4287-9c06-a3d5ab8e3a64
+- 2026-12-23T10:35:10.320Z · +21284305 ms · cycle 28 · handoff linked · #1 c9cef5a565dd01020321558a47d997e5688a5893 gh-1582fe40-47f7-4797-b711-ecae1179b3a1
+- 2026-12-23T10:35:10.377Z · +21284363 ms · cycle 28 · idle waiting
+- 2026-12-23T10:45:10.408Z · +21884394 ms · cycle 28 · idle complete
+- 2026-12-23T10:45:10.417Z · +21884403 ms · cycle 29 · discovery started
+- 2026-12-23T10:45:13.245Z · +21887231 ms · cycle 29 · discovery truncated
+- 2026-12-23T10:45:16.025Z · +21890010 ms · cycle 29 · main passed 6cc510ce79b68bbd97b504992e2a6a2e7d594215
+- 2026-12-23T10:45:18.988Z · +21892973 ms · cycle 29 · selection refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-525202dd-bf6f-4890-8dd3-b16e5f241622
+- 2026-12-23T10:45:19.009Z · +21892995 ms · cycle 29 · impact reused · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-525202dd-bf6f-4890-8dd3-b16e5f241622
+- 2026-12-23T10:45:19.034Z · +21893020 ms · cycle 29 · contracts unavailable · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-525202dd-bf6f-4890-8dd3-b16e5f241622
+- 2026-12-23T10:45:22.994Z · +21896980 ms · cycle 29 · checks refreshed · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-525202dd-bf6f-4890-8dd3-b16e5f241622
+- 2026-12-23T10:45:26.262Z · +21900248 ms · cycle 29 · review INCOMPLETE · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-525202dd-bf6f-4890-8dd3-b16e5f241622
+- 2026-12-23T10:45:29.327Z · +21903313 ms · cycle 29 · selection refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6c63102c-6b41-473a-9598-b8c142de0faf
+- 2026-12-23T10:45:29.343Z · +21903329 ms · cycle 29 · impact reused · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6c63102c-6b41-473a-9598-b8c142de0faf
+- 2026-12-23T10:45:29.360Z · +21903345 ms · cycle 29 · contracts unavailable · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6c63102c-6b41-473a-9598-b8c142de0faf
+- 2026-12-23T10:45:33.329Z · +21907314 ms · cycle 29 · checks refreshed · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6c63102c-6b41-473a-9598-b8c142de0faf
+- 2026-12-23T10:45:36.426Z · +21910412 ms · cycle 29 · review INCOMPLETE · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6c63102c-6b41-473a-9598-b8c142de0faf
+- 2026-12-23T10:45:39.548Z · +21913533 ms · cycle 29 · selection refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6d825be5-178b-4d06-b8af-d25022b11332
+- 2026-12-23T10:45:39.563Z · +21913548 ms · cycle 29 · impact reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6d825be5-178b-4d06-b8af-d25022b11332
+- 2026-12-23T10:45:43.507Z · +21917493 ms · cycle 29 · contracts reused · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6d825be5-178b-4d06-b8af-d25022b11332
+- 2026-12-23T10:45:47.531Z · +21921517 ms · cycle 29 · checks refreshed · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6d825be5-178b-4d06-b8af-d25022b11332
+- 2026-12-23T10:45:50.681Z · +21924666 ms · cycle 29 · review BLOCKED · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6d825be5-178b-4d06-b8af-d25022b11332
+- 2026-12-23T10:46:19.898Z · +21953884 ms · cycle 29 · verification linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 verify-aae4315a-c022-4b16-9361-3874f255eb80
+- 2026-12-23T10:46:26.511Z · +21960497 ms · cycle 29 · handoff linked · #4 ff774ef0a27affabf45eec75372b47c7613bae78 gh-525202dd-bf6f-4890-8dd3-b16e5f241622
+- 2026-12-23T10:46:26.526Z · +21960512 ms · cycle 29 · handoff linked · #3 50c63da31435f584140585191af3741c70fcf4ce gh-6c63102c-6b41-473a-9598-b8c142de0faf
+- 2026-12-23T10:46:26.541Z · +21960527 ms · cycle 29 · handoff linked · #2 4276d1a682275f24409e4baf91ea8157ae50a223 gh-6d825be5-178b-4d06-b8af-d25022b11332
+- 2026-12-23T10:46:26.606Z · +21960592 ms · cycle 29 · idle waiting
+- 2026-12-23T10:55:26.072Z · +22500058 ms · cycle 29 · idle complete
+- 2026-12-23T10:55:26.082Z · +22500067 ms · cycle 29 · shift complete

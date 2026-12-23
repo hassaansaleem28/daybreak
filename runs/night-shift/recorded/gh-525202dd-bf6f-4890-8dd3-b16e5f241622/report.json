@@ -1,0 +1,160 @@
+{
+  "decision": "INCOMPLETE",
+  "reasons": [
+    "build: missing",
+    "Sonar: unknown",
+    "Branch protection requirements unknown",
+    "PR-supplied base differs from current branch tip; not a merge test",
+    "Unsupported or incomplete dependency-only comparison",
+    "Independent Sonar verification unknown; GitHub reports only",
+    "Paired contracts unavailable"
+  ],
+  "human": false,
+  "coverage": [
+    {
+      "name": "build",
+      "status": "missing"
+    },
+    {
+      "name": "Sonar",
+      "status": "unknown"
+    }
+  ],
+  "failures": [],
+  "matches": [],
+  "risk": "build: missing; Sonar: unknown; Branch protection requirements unknown; PR-supplied base differs from current branch tip; not a merge test; Unsupported or incomplete dependency-only comparison; Independent Sonar verification unknown; GitHub reports only; Paired contracts unavailable",
+  "action": "Confirm required jobs and obtain missing evidence for this exact head.",
+  "scope": "→ node_modules/@types/semver",
+  "evidence": {
+    "repo": "hassaansaleem28/daybreak",
+    "candidate": "ff774ef0a27affabf45eec75372b47c7613bae78",
+    "changes": [
+      {
+        "pkg": "@types/semver",
+        "path": "node_modules/@types/semver",
+        "from": "7.7.1",
+        "to": "7.8.0",
+        "kind": "changed",
+        "routes": [
+          [
+            "",
+            "node_modules/@types/semver"
+          ]
+        ],
+        "direct": true
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Sonar",
+        "revision": "ff774ef0a27affabf45eec75372b47c7613bae78",
+        "status": "unknown"
+      }
+    ],
+    "policyChange": false,
+    "github": {
+      "required": [
+        "build",
+        "Sonar"
+      ],
+      "gaps": [
+        "Branch protection requirements unknown",
+        "PR-supplied base differs from current branch tip; not a merge test",
+        "Unsupported or incomplete dependency-only comparison"
+      ],
+      "stale": false
+    },
+    "baseTests": [],
+    "candidateTests": [],
+    "history": []
+  },
+  "checks": {
+    "jobs": [
+      {
+        "name": "Sonar",
+        "revision": "ff774ef0a27affabf45eec75372b47c7613bae78",
+        "status": "unknown"
+      }
+    ],
+    "repairBlocked": false,
+    "records": [
+      {
+        "name": "SonarCloud Code Analysis",
+        "source": "sonarqubecloud",
+        "revision": "ff774ef0a27affabf45eec75372b47c7613bae78",
+        "conclusion": "success",
+        "status": "passed",
+        "timestamp": "2026-12-18T12:52:20Z",
+        "url": "https://github.com/hassaansaleem28/daybreak/runs/155148460640",
+        "trusted": false
+      }
+    ],
+    "gaps": [],
+    "required": [
+      "build",
+      "Sonar"
+    ]
+  },
+  "memory": {
+    "scope": "Up to 40 most recently updated closed PRs (2 × 20); inspect up to 8 merged first-parent lock diffs and 5 issue references. PR titles and first 8k characters only; no comments or standalone reverts.",
+    "status": "complete within window",
+    "scanned": 0,
+    "inspected": 0,
+    "verified": [],
+    "upgrades": [],
+    "issues": [],
+    "tentative": [],
+    "omissions": []
+  },
+  "replay": {
+    "status": "unavailable",
+    "reason": "Unsupported or incomplete dependency-only comparison"
+  },
+  "planning": {
+    "mode": "skipped",
+    "reason": "No mapped validator consumers",
+    "facts": {
+      "dependency": "zod",
+      "via": "validation",
+      "binding": "dependency changed",
+      "consumers": [],
+      "contracts": []
+    }
+  },
+  "source": "GitHub",
+  "policy": "github-replay-v2",
+  "implementation": "1f05366c6881ce8de51e24ff2c7e18e11cca394e2a1b292f94da7bd31426e4c5",
+  "reviewId": "6efde91ee364d4f3c25705194742e215fba292bc74ca09aec5b8794931b37eb0",
+  "pull": {
+    "number": 4,
+    "url": "https://github.com/hassaansaleem28/daybreak/pull/4",
+    "author": "dependabot[bot]",
+    "state": "open",
+    "base": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+    "baseRef": "main",
+    "head": "ff774ef0a27affabf45eec75372b47c7613bae78",
+    "repo": "hassaansaleem28/daybreak"
+  },
+  "initialTip": "6cc510ce79b68bbd97b504992e2a6a2e7d594215",
+  "final": {
+    "base": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+    "head": "ff774ef0a27affabf45eec75372b47c7613bae78",
+    "baseRef": "main",
+    "tip": "6cc510ce79b68bbd97b504992e2a6a2e7d594215"
+  },
+  "gaps": [
+    "Branch protection requirements unknown",
+    "PR-supplied base differs from current branch tip; not a merge test",
+    "Unsupported or incomplete dependency-only comparison"
+  ],
+  "recovery": "Resumed immutable impact",
+  "checkedAt": "2026-12-23T10:45:26.218Z",
+  "mergeBase": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+  "declarations": [
+    {
+      "workspace": "",
+      "field": "devDependencies",
+      "pkg": "@types/semver"
+    }
+  ]
+}

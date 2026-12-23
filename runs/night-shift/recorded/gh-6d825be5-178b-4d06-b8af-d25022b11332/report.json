@@ -1,0 +1,608 @@
+{
+  "decision": "BLOCKED",
+  "reasons": [
+    "importer: regression",
+    "build: missing",
+    "Sonar: unknown",
+    "Branch protection requirements unknown",
+    "PR-supplied base differs from current branch tip; not a merge test",
+    "Independent Sonar verification unknown; GitHub reports only",
+    "Behavior policy requires a human decision"
+  ],
+  "human": true,
+  "coverage": [
+    {
+      "name": "build",
+      "status": "missing"
+    },
+    {
+      "name": "Sonar",
+      "status": "unknown"
+    }
+  ],
+  "failures": [
+    {
+      "service": "importer",
+      "expected": false,
+      "accepted": true,
+      "pass": false,
+      "input": {
+        "sku": "[redacted]"
+      },
+      "id": "case-2",
+      "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa",
+      "classification": "regression"
+    }
+  ],
+  "matches": [],
+  "risk": "importer accepted an order it previously rejected: {\"sku\":\"[redacted]\"}.",
+  "action": "Ask the importer owner whether the previous behavior must be preserved before changing validation.",
+  "scope": "sample/importer → sample/validation → sample/validation/node_modules/zod; sample/orders → sample/validation → sample/validation/node_modules/zod; sample/validation → sample/validation/node_modules/zod; sample/importer → sample/validation → node_modules/zod; sample/orders → sample/validation → node_modules/zod; sample/validation → node_modules/zod",
+  "evidence": {
+    "repo": "hassaansaleem28/daybreak",
+    "candidate": "4276d1a682275f24409e4baf91ea8157ae50a223",
+    "changes": [
+      {
+        "pkg": "zod",
+        "path": "sample/validation/node_modules/zod",
+        "from": "3.25.76",
+        "kind": "removed",
+        "routes": [
+          [
+            "sample/importer",
+            "sample/validation",
+            "sample/validation/node_modules/zod"
+          ],
+          [
+            "sample/orders",
+            "sample/validation",
+            "sample/validation/node_modules/zod"
+          ],
+          [
+            "sample/validation",
+            "sample/validation/node_modules/zod"
+          ]
+        ],
+        "direct": true
+      },
+      {
+        "pkg": "zod",
+        "previousPath": "sample/validation/node_modules/zod",
+        "path": "node_modules/zod",
+        "from": "3.25.76",
+        "to": "4.6.7",
+        "kind": "changed",
+        "routes": [
+          [
+            "sample/importer",
+            "sample/validation",
+            "node_modules/zod"
+          ],
+          [
+            "sample/orders",
+            "sample/validation",
+            "node_modules/zod"
+          ],
+          [
+            "sample/validation",
+            "node_modules/zod"
+          ]
+        ],
+        "direct": true
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Sonar",
+        "revision": "4276d1a682275f24409e4baf91ea8157ae50a223",
+        "status": "unknown"
+      }
+    ],
+    "policyChange": false,
+    "github": {
+      "required": [
+        "build",
+        "Sonar"
+      ],
+      "gaps": [
+        "Branch protection requirements unknown",
+        "PR-supplied base differs from current branch tip; not a merge test"
+      ],
+      "stale": false
+    },
+    "baseTests": [
+      {
+        "service": "orders",
+        "expected": true,
+        "accepted": true,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 2
+        },
+        "id": "case-0",
+        "fingerprint": "31c05e3e7ffd068943859ac6850b53668c87688c68d66ab688b726d65d143fb7"
+      },
+      {
+        "service": "importer",
+        "expected": true,
+        "accepted": true,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 2
+        },
+        "id": "case-0",
+        "fingerprint": "31c05e3e7ffd068943859ac6850b53668c87688c68d66ab688b726d65d143fb7"
+      },
+      {
+        "service": "orders",
+        "expected": false,
+        "accepted": false,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 0
+        },
+        "id": "case-1",
+        "fingerprint": "e7df08cdba59ae67f7c67d5817898709cb22d58d3cd35ad7a8b69e1f7936cd99"
+      },
+      {
+        "service": "importer",
+        "expected": false,
+        "accepted": false,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 0
+        },
+        "id": "case-1",
+        "fingerprint": "e7df08cdba59ae67f7c67d5817898709cb22d58d3cd35ad7a8b69e1f7936cd99"
+      },
+      {
+        "service": "orders",
+        "expected": true,
+        "accepted": true,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]"
+        },
+        "id": "case-2",
+        "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa"
+      },
+      {
+        "service": "importer",
+        "expected": false,
+        "accepted": false,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]"
+        },
+        "id": "case-2",
+        "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa"
+      }
+    ],
+    "candidateTests": [
+      {
+        "service": "orders",
+        "expected": true,
+        "accepted": true,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 2
+        },
+        "id": "case-0",
+        "fingerprint": "31c05e3e7ffd068943859ac6850b53668c87688c68d66ab688b726d65d143fb7"
+      },
+      {
+        "service": "importer",
+        "expected": true,
+        "accepted": true,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 2
+        },
+        "id": "case-0",
+        "fingerprint": "31c05e3e7ffd068943859ac6850b53668c87688c68d66ab688b726d65d143fb7"
+      },
+      {
+        "service": "orders",
+        "expected": false,
+        "accepted": false,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 0
+        },
+        "id": "case-1",
+        "fingerprint": "e7df08cdba59ae67f7c67d5817898709cb22d58d3cd35ad7a8b69e1f7936cd99"
+      },
+      {
+        "service": "importer",
+        "expected": false,
+        "accepted": false,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]",
+          "quantity": 0
+        },
+        "id": "case-1",
+        "fingerprint": "e7df08cdba59ae67f7c67d5817898709cb22d58d3cd35ad7a8b69e1f7936cd99"
+      },
+      {
+        "service": "orders",
+        "expected": true,
+        "accepted": true,
+        "pass": true,
+        "input": {
+          "sku": "[redacted]"
+        },
+        "id": "case-2",
+        "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa"
+      },
+      {
+        "service": "importer",
+        "expected": false,
+        "accepted": true,
+        "pass": false,
+        "input": {
+          "sku": "[redacted]"
+        },
+        "id": "case-2",
+        "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa"
+      }
+    ],
+    "history": []
+  },
+  "checks": {
+    "jobs": [
+      {
+        "name": "Sonar",
+        "revision": "4276d1a682275f24409e4baf91ea8157ae50a223",
+        "status": "unknown"
+      }
+    ],
+    "repairBlocked": false,
+    "records": [
+      {
+        "name": "SonarCloud Code Analysis",
+        "source": "sonarqubecloud",
+        "revision": "4276d1a682275f24409e4baf91ea8157ae50a223",
+        "conclusion": "success",
+        "status": "passed",
+        "timestamp": "2026-12-18T12:52:05Z",
+        "url": "https://github.com/hassaansaleem28/daybreak/runs/155148331214",
+        "trusted": false
+      }
+    ],
+    "gaps": [],
+    "required": [
+      "build",
+      "Sonar"
+    ]
+  },
+  "memory": {
+    "scope": "Up to 40 most recently updated closed PRs (2 × 20); inspect up to 8 merged first-parent lock diffs and 5 issue references. PR titles and first 8k characters only; no comments or standalone reverts.",
+    "status": "complete within window",
+    "scanned": 0,
+    "inspected": 0,
+    "verified": [],
+    "upgrades": [],
+    "issues": [],
+    "tentative": [],
+    "omissions": []
+  },
+  "replay": {
+    "content": {
+      "base": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+      "head": "4276d1a682275f24409e4baf91ea8157ae50a223",
+      "harness": "ab1b677da2179bbcaa8ce1e2021ce5f038cdbc72d54e79cd6e633e782b572d1e",
+      "lock": "fa7a951b60678941c0d9fedce83b1df2ee53699cab65adfa38471b79c28adf99",
+      "candidateBlobs": [
+        "c336923ed896a9523f873359e701d94399acbc4d",
+        "0dc0244a86dcf6906e8537bb110bc42d41f0c635"
+      ],
+      "pins": [
+        {
+          "version": "3.25.76",
+          "integrity": "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="
+        },
+        {
+          "version": "4.6.7",
+          "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
+        }
+      ]
+    },
+    "image": "sha256:9564952982df837e05d23c77e319715650fafc77b1abce39a504b920fda46a44",
+    "reused": [
+      "base",
+      "candidate"
+    ],
+    "status": "completed",
+    "reason": "Scoped dependency replay only; not a PR build or synthetic merge",
+    "paired": {
+      "base": [
+        {
+          "service": "orders",
+          "expected": true,
+          "accepted": true,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]",
+            "quantity": 2
+          },
+          "id": "case-0",
+          "fingerprint": "31c05e3e7ffd068943859ac6850b53668c87688c68d66ab688b726d65d143fb7"
+        },
+        {
+          "service": "importer",
+          "expected": true,
+          "accepted": true,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]",
+            "quantity": 2
+          },
+          "id": "case-0",
+          "fingerprint": "31c05e3e7ffd068943859ac6850b53668c87688c68d66ab688b726d65d143fb7"
+        },
+        {
+          "service": "orders",
+          "expected": false,
+          "accepted": false,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]",
+            "quantity": 0
+          },
+          "id": "case-1",
+          "fingerprint": "e7df08cdba59ae67f7c67d5817898709cb22d58d3cd35ad7a8b69e1f7936cd99"
+        },
+        {
+          "service": "importer",
+          "expected": false,
+          "accepted": false,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]",
+            "quantity": 0
+          },
+          "id": "case-1",
+          "fingerprint": "e7df08cdba59ae67f7c67d5817898709cb22d58d3cd35ad7a8b69e1f7936cd99"
+        },
+        {
+          "service": "orders",
+          "expected": true,
+          "accepted": true,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]"
+          },
+          "id": "case-2",
+          "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa"
+        },
+        {
+          "service": "importer",
+          "expected": false,
+          "accepted": false,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]"
+          },
+          "id": "case-2",
+          "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa"
+        }
+      ],
+      "candidate": [
+        {
+          "service": "orders",
+          "expected": true,
+          "accepted": true,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]",
+            "quantity": 2
+          },
+          "id": "case-0",
+          "fingerprint": "31c05e3e7ffd068943859ac6850b53668c87688c68d66ab688b726d65d143fb7"
+        },
+        {
+          "service": "importer",
+          "expected": true,
+          "accepted": true,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]",
+            "quantity": 2
+          },
+          "id": "case-0",
+          "fingerprint": "31c05e3e7ffd068943859ac6850b53668c87688c68d66ab688b726d65d143fb7"
+        },
+        {
+          "service": "orders",
+          "expected": false,
+          "accepted": false,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]",
+            "quantity": 0
+          },
+          "id": "case-1",
+          "fingerprint": "e7df08cdba59ae67f7c67d5817898709cb22d58d3cd35ad7a8b69e1f7936cd99"
+        },
+        {
+          "service": "importer",
+          "expected": false,
+          "accepted": false,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]",
+            "quantity": 0
+          },
+          "id": "case-1",
+          "fingerprint": "e7df08cdba59ae67f7c67d5817898709cb22d58d3cd35ad7a8b69e1f7936cd99"
+        },
+        {
+          "service": "orders",
+          "expected": true,
+          "accepted": true,
+          "pass": true,
+          "input": {
+            "sku": "[redacted]"
+          },
+          "id": "case-2",
+          "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa"
+        },
+        {
+          "service": "importer",
+          "expected": false,
+          "accepted": true,
+          "pass": false,
+          "input": {
+            "sku": "[redacted]"
+          },
+          "id": "case-2",
+          "fingerprint": "e43bf7c48296c89e87e6b78e103335437f8854d9fd2778f4e144f434efe359fa"
+        }
+      ],
+      "validation": [
+        {
+          "id": "case-0",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "id": "case-1",
+          "before": "rejected",
+          "after": "rejected"
+        },
+        {
+          "id": "case-2",
+          "before": "absent",
+          "after": 1
+        }
+      ]
+    }
+  },
+  "planning": {
+    "mode": "offline",
+    "plan": {
+      "change": "Zod resolution changed in validation.",
+      "impact": "orders: unchanged in paired cases; importer: missing quantity now accepted (unexpected)",
+      "consumers": [
+        "orders",
+        "importer"
+      ],
+      "references": [
+        "dependency",
+        "orders",
+        "importer"
+      ],
+      "options": [
+        {
+          "proposal": "Retain the previous validator binding while reviewing compatibility.",
+          "verification": "Inspect the resolved dependency tree and rerun the baseline consumer contracts."
+        },
+        {
+          "proposal": "Adopt the candidate binding and make quantity defaults explicit at each consumer boundary.",
+          "verification": "Compare missing, zero and positive quantities on both revisions against owner-approved expectations."
+        }
+      ],
+      "question": "Which consumers should accept a missing quantity and apply a default?"
+    },
+    "facts": {
+      "dependency": "zod",
+      "via": "validation",
+      "binding": "resolution changed",
+      "consumers": [
+        "orders",
+        "importer"
+      ],
+      "contracts": [
+        {
+          "service": "orders",
+          "cases": [
+            {
+              "quantity": "present",
+              "expected": true,
+              "before": true,
+              "after": true
+            },
+            {
+              "quantity": "zero",
+              "expected": false,
+              "before": false,
+              "after": false
+            },
+            {
+              "quantity": "missing",
+              "expected": true,
+              "before": true,
+              "after": true
+            }
+          ]
+        },
+        {
+          "service": "importer",
+          "cases": [
+            {
+              "quantity": "present",
+              "expected": true,
+              "before": true,
+              "after": true
+            },
+            {
+              "quantity": "zero",
+              "expected": false,
+              "before": false,
+              "after": false
+            },
+            {
+              "quantity": "missing",
+              "expected": false,
+              "before": false,
+              "after": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "GitHub",
+  "policy": "github-replay-v2",
+  "implementation": "1f05366c6881ce8de51e24ff2c7e18e11cca394e2a1b292f94da7bd31426e4c5",
+  "reviewId": "005e493ebd45fcd5bea40f4d1566b6b85d1cb4e5561dc71805934721e91eb410",
+  "pull": {
+    "number": 2,
+    "url": "https://github.com/hassaansaleem28/daybreak/pull/2",
+    "author": "dependabot[bot]",
+    "state": "open",
+    "base": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+    "baseRef": "main",
+    "head": "4276d1a682275f24409e4baf91ea8157ae50a223",
+    "repo": "hassaansaleem28/daybreak"
+  },
+  "initialTip": "6cc510ce79b68bbd97b504992e2a6a2e7d594215",
+  "final": {
+    "base": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+    "head": "4276d1a682275f24409e4baf91ea8157ae50a223",
+    "baseRef": "main",
+    "tip": "6cc510ce79b68bbd97b504992e2a6a2e7d594215"
+  },
+  "gaps": [
+    "Branch protection requirements unknown",
+    "PR-supplied base differs from current branch tip; not a merge test"
+  ],
+  "recovery": "Resumed immutable impact",
+  "checkedAt": "2026-12-23T10:45:50.632Z",
+  "mergeBase": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+  "declarations": [
+    {
+      "workspace": "sample/validation",
+      "field": "dependencies",
+      "pkg": "zod"
+    }
+  ]
+}

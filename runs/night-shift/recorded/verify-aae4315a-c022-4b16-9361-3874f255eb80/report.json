@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "decision": "groq · PR #2 at 4276d1a: BLOCKED; proposal: LOCAL ONLY.",
+  "original": "BLOCKED",
+  "proposal": "LOCAL ONLY",
+  "action": "Inspect the local guard and seek separate authorization for an exact candidate branch.",
+  "mode": "groq",
+  "repair": "repair-4c0df9e8-a31e-4cf8-9c33-a631318078ea",
+  "created": "2026-12-22T16:27:07.926Z",
+  "attempt": 1,
+  "id": {
+    "repo": "hassaansaleem28/daybreak",
+    "base": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+    "head": "4276d1a682275f24409e4baf91ea8157ae50a223",
+    "baseRef": "main",
+    "number": 2,
+    "tip": "6cc510ce79b68bbd97b504992e2a6a2e7d594215"
+  },
+  "mergeBase": "0c1f0dc2ede8183dd039a1e0a0e11d89bc5791a2",
+  "worker": "groq/openai/gpt-oss-120b/guard-v1@683b268e51f022721b5136d8a5b9ce386c269254e63f55dd4d90f6ac20a0916b",
+  "elapsedMs": 1002,
+  "usage": {
+    "input_tokens": 303,
+    "output_tokens": 205,
+    "total_tokens": 508
+  },
+  "reconciled": true,
+  "local": {
+    "fingerprint": "e461efe588461360f460a6db4d7dcd154f3066a2b464619bc4a443dd00229d14",
+    "patch": "62cc57c723a3e396079b47ccf9213ed341252b66fba1b4dbde5479fdab72c7db",
+    "sha": null
+  },
+  "published": null,
+  "contracts": {
+    "version": 1,
+    "key": "61dfd1b1021148ff3c92eb9d95aeae5d42b7e332c8f63d8d29225daf8a3722be",
+    "rows": [
+      {
+        "id": "case-0",
+        "service": "orders",
+        "quantity": 2,
+        "expected": true,
+        "baseline": true,
+        "candidate": true,
+        "proposal": true
+      },
+      {
+        "id": "case-0",
+        "service": "importer",
+        "quantity": 2,
+        "expected": true,
+        "baseline": true,
+        "candidate": true,
+        "proposal": true
+      },
+      {
+        "id": "case-1",
+        "service": "orders",
+        "quantity": 0,
+        "expected": false,
+        "baseline": false,
+        "candidate": false,
+        "proposal": false
+      },
+      {
+        "id": "case-1",
+        "service": "importer",
+        "quantity": 0,
+        "expected": false,
+        "baseline": false,
+        "candidate": false,
+        "proposal": false
+      },
+      {
+        "id": "case-2",
+        "service": "orders",
+        "quantity": "missing",
+        "expected": true,
+        "baseline": true,
+        "candidate": true,
+        "proposal": true
+      },
+      {
+        "id": "case-2",
+        "service": "importer",
+        "quantity": "missing",
+        "expected": false,
+        "baseline": false,
+        "candidate": true,
+        "proposal": false
+      },
+      {
+        "id": "case-3",
+        "service": "orders",
+        "quantity": "missing",
+        "expected": true,
+        "baseline": true,
+        "candidate": true,
+        "proposal": true
+      },
+      {
+        "id": "case-3",
+        "service": "importer",
+        "quantity": "missing",
+        "expected": false,
+        "baseline": false,
+        "candidate": true,
+        "proposal": false
+      },
+      {
+        "id": "case-4",
+        "service": "orders",
+        "quantity": 1,
+        "expected": true,
+        "baseline": true,
+        "candidate": true,
+        "proposal": true
+      },
+      {
+        "id": "case-4",
+        "service": "importer",
+        "quantity": 1,
+        "expected": true,
+        "baseline": true,
+        "candidate": true,
+        "proposal": true
+      },
+      {
+        "id": "case-5",
+        "service": "orders",
+        "quantity": -1,
+        "expected": false,
+        "baseline": false,
+        "candidate": false,
+        "proposal": false
+      },
+      {
+        "id": "case-5",
+        "service": "importer",
+        "quantity": -1,
+        "expected": false,
+        "baseline": false,
+        "candidate": false,
+        "proposal": false
+      },
+      {
+        "id": "case-6",
+        "service": "orders",
+        "quantity": 1.5,
+        "expected": false,
+        "baseline": false,
+        "candidate": false,
+        "proposal": false
+      },
+      {
+        "id": "case-6",
+        "service": "importer",
+        "quantity": 1.5,
+        "expected": false,
+        "baseline": false,
+        "candidate": false,
+        "proposal": false
+      },
+      {
+        "id": "case-7",
+        "service": "orders",
+        "quantity": 3,
+        "expected": false,
+        "baseline": false,
+        "candidate": false,
+        "proposal": false
+      },
+      {
+        "id": "case-7",
+        "service": "importer",
+        "quantity": 3,
+        "expected": false,
+        "baseline": false,
+        "candidate": false,
+        "proposal": false
+      }
+    ],
+    "versions": [
+      "3.25.76",
+      "4.6.7"
+    ],
+    "known": true,
+    "restored": true,
+    "baseline": 16,
+    "upgrade": 14,
+    "proposal": 16,
+    "total": 16
+  },
+  "first": {
+    "at": "2026-12-23T10:46:11.035Z",
+    "main": {
+      "status": "passed",
+      "reason": "Sonar quality gate passed",
+      "metrics": [],
+      "evidenceUrl": "https://sonarcloud.io/api/qualitygates/project_status?analysisId=33a92fc8-1101-4fca-88ef-f90cdb99f28f"
+    },
+    "original": {
+      "jobs": [
+        {
+          "name": "Sonar",
+          "revision": "4276d1a682275f24409e4baf91ea8157ae50a223",
+          "status": "unknown"
+        }
+      ],
+      "repairBlocked": false,
+      "records": [
+        {
+          "name": "SonarCloud Code Analysis",
+          "source": "sonarqubecloud",
+          "revision": "4276d1a682275f24409e4baf91ea8157ae50a223",
+          "conclusion": "success",
+          "status": "passed",
+          "timestamp": "2026-12-18T12:52:05Z",
+          "url": "https://github.com/hassaansaleem28/daybreak/runs/155148331214",
+          "trusted": false
+        }
+      ],
+      "gaps": [],
+      "required": [
+        "build",
+        "Sonar"
+      ]
+    },
+    "quality": null,
+    "checks": null,
+    "matched": true
+  },
+  "last": {
+    "at": "2026-12-23T10:46:19.834Z",
+    "main": {
+      "status": "passed",
+      "reason": "Sonar quality gate passed",
+      "metrics": [],
+      "evidenceUrl": "https://sonarcloud.io/api/qualitygates/project_status?analysisId=33a92fc8-1101-4fca-88ef-f90cdb99f28f"
+    },
+    "original": {
+      "jobs": [
+        {
+          "name": "Sonar",
+          "revision": "4276d1a682275f24409e4baf91ea8157ae50a223",
+          "status": "unknown"
+        }
+      ],
+      "repairBlocked": false,
+      "records": [
+        {
+          "name": "SonarCloud Code Analysis",
+          "source": "sonarqubecloud",
+          "revision": "4276d1a682275f24409e4baf91ea8157ae50a223",
+          "conclusion": "success",
+          "status": "passed",
+          "timestamp": "2026-12-18T12:52:05Z",
+          "url": "https://github.com/hassaansaleem28/daybreak/runs/155148331214",
+          "trusted": false
+        }
+      ],
+      "gaps": [],
+      "required": [
+        "build",
+        "Sonar"
+      ]
+    },
+    "quality": null,
+    "checks": null,
+    "matched": true
+  },
+  "link": true
+}

@@ -1,8 +1,62 @@
 # Daybreak
 
-A local dependency review for WeMakeDevs Night Shift. Two builds can pass while the same bulk order goes from rejected to accepted. Daybreak shows the evidence and leaves the decision to a maintainer. It cannot approve, publish or merge.
+**Find out what a dependency update changes before you merge it.** Daybreak follows Dependabot updates across services, checks behavior in isolation and gives the maintainer a morning report. It runs locally and has no GitHub write path.
 
-## Reproduce from this directory
+[Morning report](runs/night-shift/recorded/shift-911d6bc1-6a24-4496-b124-a0699704262d/report.md) · [Run logs and recovery evidence](runs/night-shift/README.md) · [SonarQube Cloud](https://sonarcloud.io/dashboard?id=hassaansaleem28_daybreak) · [Operator guide](SHIFT.md) · [MIT license](LICENSE)
+
+## Open the real run
+
+Use Node.js 24 (minimum 22.18), npm and a POSIX shell. Run these commands from a fresh checkout. The dashboard build is included. Viewing the recorded evidence needs no GitHub login, Docker or model key.
+
+```sh
+git clone https://github.com/hassaansaleem28/daybreak.git
+cd daybreak
+npm ci --ignore-scripts
+npm run dashboard:recorded
+```
+
+Open the [local dashboard](http://127.0.0.1:4173/dashboard). Choose **Shift activity**, expand poll 29 and inspect PR #2. Compare the review and verified repair. The [landing page](http://127.0.0.1:4173/) also replays the recorded shift. If the port is busy, run `npm run dashboard:recorded -- --port 4180` and use that port instead.
+
+### What happened in PR #2?
+
+[Dependabot upgraded Zod from 3.25.76 to 4.6.7](https://github.com/hassaansaleem28/daybreak/pull/2). Checkout accepts a missing quantity and defaults it to one. The batch importer must reject the same input. After the upgrade, the shared validator supplied a default before the importer checked for the missing field.
+
+| Scope | Baseline | Upgrade | Local proposal |
+| --- | ---: | ---: | ---: |
+| Initial review | 6/6 | 5/6 | — |
+| Extended verification | 16/16 | 14/16 | 16/16 |
+
+The extended replay tests more inputs. Both changed cases involved the importer. A single approved Groq request on December 22 selected predicates from a synthetic truth table. Daybreak assembled the [one-line guard](runs/night-shift/first-repair/proposal.diff) locally. The December 23 run verified that proposal again without making another model call. **The original PR stayed blocked.** The local patch still needs current-main integration, candidate CI and human review.
+
+## How the agents work
+
+Built for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion helped implement the runner, recovery journal and dashboard. Claude redesigned the frontend. Future AGI Omega coordinates the workflows. SonarQube Cloud evaluates the project on GitHub.
+
+1. **Discovery** selects open Dependabot PRs and records exact revisions.
+2. **Impact analysis** traces version changes through the workspace dependency graph.
+3. **Verification** compares trusted service contracts in isolated containers. The planner and review agent classify regressions and missing evidence.
+4. **Optional repair** uses a separately authorized provider. A second verifier checks the proposed edit and rechecks remote evidence before handoff.
+5. **Morning review** shows the changed cases, outstanding decisions and recorded activity. Missing checks stay unknown.
+
+The December 23 shift ran for **6 hours 15 minutes**, with **29 polls, 672 events and zero continuity gaps**. The runner backs off after failed reads. Completed time includes scheduled waits. [Inspect the raw journal](runs/night-shift/recorded/shift-911d6bc1-6a24-4496-b124-a0699704262d/events-000000.jsonl).
+
+### Try the pull-the-plug test
+
+After installing dependencies, run each line separately from the project root on Linux. The first invocation intentionally kills its own review process during verification. The second uses the same ID. Use a fresh ID for every new demonstration.
+
+```sh
+take="review-$(date +%s)"
+node src/main.ts offline --id "$take" --interrupt-verification
+node src/main.ts offline --id "$take"
+```
+
+Open `events.jsonl` beside the printed report. Look for impact reuse and verification reconciliation. The recovered review should report **BLOCKED**. Compare the [recorded recovery](runs/night-shift/recovery/events.jsonl) or run `node --test tests/recovery.test.ts tests/shift-recovery.test.ts`. No live shift or model call is needed.
+
+## Scope and safety
+
+The live integration is pinned to **hassaansaleem28/daybreak** and the repair demonstration is specific to the sample importer. This is a local prototype. It does not install as a GitHub App or accept arbitrary repositories. Live replay requires the trusted Linux setup in the [runbook](SHIFT.md). Keep private runs and credentials out of Git. Only the reviewed evidence under `runs/night-shift/` is distributed.
+
+## Developer reference and offline sample
 
 Node.js 22.18+ and npm, on a POSIX host:
 
@@ -12,13 +66,13 @@ npm ci --ignore-scripts && npm run demo
 
 The install primes npm's cache. The demo runs offline, including both `npm ci --offline` sample installs. A successful CLI exit means the review ran, **not** that the candidate is ready. Open the printed `runs/<run-id>/report.md`, `report.json` and `events.jsonl`. Run `npm run typecheck`, `npm test` and `npm run build` for development.
 
-## One scoped repair · Milestone 7
+## Direct repair providers
 
 GitHub stays read-only. By default there is no model request. See the [operator runbook](SHIFT.md) for the exact authorization, offline tests, uninterrupted watch and recovery. `npm run repair -- --public-task` shows the Cerebras request offline. Use `npm run repair -- --public-task-groq` for the [Groq structured output](https://console.groq.com/docs/structured-outputs) alternative. Select it with `--run-groq` and `openai/gpt-oss-120b`. All providers share the live reservation. Only an explicit owner-approved invocation of `--run-cerebras` can use direct Cerebras Inference from the Omega proposal stage. Tirion built this adapter; it is **not** a call through Tirion or the planner. The pinned manual OpenAI/Tirion adapter below shares the same live reservation. Never smoke-test any provider against a head reserved for the watch.
 
 The only reviewed model is [`gpt-oss-120b`](https://inference-docs.cerebras.ai/models/openai-oss.md), using [strict structured output](https://inference-docs.cerebras.ai/capabilities/structured-outputs) and [Chat Completions](https://inference-docs.cerebras.ai/api-reference/openapi.yaml). One fixed direct HTTPS POST, no tools, redirects, retries, streams or fallback. Limits: 4 KiB request body, 45 seconds including reads, 32 KiB response and 1,000 completion tokens including reasoning. The provider sees a public synthetic table and abstract symbols, not source, paths, PR data, identifiers or logs. Treat submitted data as disclosed to a third party; review its current retention and data-use terms. The model selects an ordered guard. Daybreak discards reasoning, assembles code locally using fixed terms, validates the exact one-line edit, and independently retests the local draft. No substitution on failure. The original stays blocked when the regression is reproduced. Local success says nothing about remote candidate CI.
 
-## The morning edition · Milestone 6
+## Live and fixture dashboards
 
 Daybreak runs foreground investigations. It does not post reviews. Start with the [operator runbook](SHIFT.md), or open the fixture edition with `npm run dashboard:demo` (requires pinned Linux Docker and the cached tarballs below). Open **http://127.0.0.1:4173/dashboard** for the dashboard or **http://127.0.0.1:4173/** for the landing page, never a public host. Select a pull request in the sidebar, or press Ctrl+K to search; recorded times use your local zone.
 
@@ -77,7 +131,7 @@ This compares the **merge base and head only**. It is neither a full candidate b
 3. Two disposable non-root containers receive only trusted local files and one verified tarball each via stdin. No credentials, host bind mounts, socket, network, lifecycle scripts or host fallback. Read-only root, 64 MiB tmpfs, 256 MiB RAM, one CPU, 32 PIDs, 10-second inner timeout and bounded output. The observer records shared validation quantities alongside the identical orders/importer contracts. Missing prerequisites and execution failures are not test passes.
 4. Compare both consumers by case ID and input/expectation fingerprint. A newly failing assertion blocks review. A pre-existing failure is not blamed on the upgrade. A changed policy belongs to the maintainer. Each completed side has a private atomic receipt bound to review identity, content, image, artifact integrity and harness. Repeat the same command to reuse completed work, refresh checks/history and recheck the PR. Default review does not import opt-in results.
 
-## Local repair proposal (Milestone 4)
+## Local repair proposal
 
 These previews use GitHub GETs, the trusted npm cache and the same pinned Docker engine as review. Neither starts a model, spends worker credits or changes a file in the sample:
 
@@ -119,7 +173,7 @@ DAYBREAK_ALLOW_REPAIR=yes npm run repair -- --repo hassaansaleem28/daybreak --pr
 
 The live worker requires a user-owned Linux runtime directory at `/run/user/<uid>` with mode `0700`. It stops if that directory is unavailable or unsafe. Tirion gets a private temporary home/workspace, isolated environment auth, stdin prompt, no repository, GitHub tokens, user configuration, custom MCP or hooks. Manual access, `--deny-tool '*'`, `--no-subagents`, `--prompt-permission-mode fail-on-ask`, ephemeral session, one model request per turn, 1,000 output tokens, zero schema retries, 45-second CLI / 50-second parent timeout, 32 KiB output limit. Only validated code and numeric usage when available are retained, not raw responses. Billing is unknown; these controls are **not a dollar cap**. No automatic application retry. Only after a definite malformed/scope rejection and new budget approval may you append `--authorize-second-attempt` to the live command (two attempts maximum). An uncertain run is not eligible. Live authentication, provider transport and result compatibility still require an authorized smoke test.
 
-## Independent verification (Milestone 5)
+## Independent verification
 
 Run from this trusted checkout with the cache, Linux Docker and local image above. Verification never dispatches a model. Do not use live switches. The offline demo uses synthetic PR identities, the deterministic fixture guard and real isolated measurements; it never queries GitHub or Sonar. The `fixture` subcommand instead reads the real bot PR, **not** a real AI repair. Only use it if you choose to preserve the explicit batch contract for this experiment.
 

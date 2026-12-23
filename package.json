@@ -16,6 +16,7 @@
     "verify:demo": "node src/verify-cli.ts demo",
     "shift": "node src/shift-cli.ts",
     "dashboard": "node src/dashboard/server.ts",
+    "dashboard:recorded": "sh scripts/recorded.sh",
     "dashboard:demo": "node src/dashboard/server.ts --demo"
   },
   "dependencies": {

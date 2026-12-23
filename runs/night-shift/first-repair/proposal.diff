@@ -1,0 +1,7 @@
+--- a/sample/importer/index.ts
++++ b/sample/importer/index.ts
+@@ -6,3 +6,3 @@
+     const parsed = order.safeParse(row);
+-    return parsed.success && parsed.data.quantity !== undefined;
++    return parsed.success && typeof row === 'object' && row !== null && 'quantity' in row && row.quantity !== undefined && typeof row.quantity === 'number' && parsed.data.quantity !== undefined;
+   });
